@@ -25,13 +25,17 @@ import hashlib
 import hmac
 import html
 import os
+import re
 import secrets
 import sqlite3
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 from cryptography.fernet import Fernet
+
+from portal import crypto_tools
 
 PBKDF2_ITERATIONS = 310_000
 ROLES = ("admin", "staff", "student")
@@ -182,6 +186,7 @@ def get_record(conn, actor: str, record_id: int, source: str = "local") -> dict:
 def search_records(conn, actor: str, term: str) -> list[dict]:
     """Parameterised LIKE search. LIKE wildcards in the term are escaped."""
     _authorise(conn, actor, "search_records")
+    term = validate_search_term(term)
     escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     rows = conn.execute(
         "SELECT record_id, full_name, programme FROM records "
@@ -191,10 +196,50 @@ def search_records(conn, actor: str, term: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+# ---------- input validation (Lab 11: validate and safely render user input) ----------
+
+PROGRAMME_RE = re.compile(r"^[A-Za-z0-9 .,&()/\-]{1,100}$")
+USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,31}$")
+
+
+def validate_programme(text: str) -> str:
+    """Letters, digits, spaces and . , & ( ) / - only; 1 to 100 characters."""
+    value = text.strip()
+    if not PROGRAMME_RE.fullmatch(value):
+        raise ValueError(
+            "programme must be 1-100 characters: letters, digits, spaces and . , & ( ) / -"
+        )
+    return value
+
+
+def validate_search_term(text: str) -> str:
+    """1 to 64 characters. Control characters are rejected."""
+    value = text.strip()
+    if not 1 <= len(value) <= 64:
+        raise ValueError("search term must be 1-64 characters")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise ValueError("search term contains control characters")
+    return value
+
+
+def validate_username(text: str) -> str:
+    """3 to 32 characters: lower-case letters, digits, '.', '_' or '-'."""
+    if not USERNAME_RE.fullmatch(text):
+        raise ValueError("username must be 3-32 lower-case letters, digits, '.', '_' or '-'")
+    return text
+
+
+def validate_password(text: str) -> str:
+    if len(text) < 12:
+        raise ValueError("password must be at least 12 characters")
+    return text
+
+
 def update_programme(
     conn, actor: str, record_id: int, programme: str, source: str = "local"
 ) -> None:
     _authorise(conn, actor, "update_record", source)
+    programme = validate_programme(programme)
     conn.execute("UPDATE records SET programme = ? WHERE record_id = ?", (programme, record_id))
     conn.commit()
     audit(conn, "record_update", actor, source, "success", f"record:{record_id}")
@@ -204,8 +249,33 @@ def create_user_as(
     conn, actor: str, username: str, password: str, role: str, source: str = "local"
 ) -> None:
     _authorise(conn, actor, "manage_users", source)
+    validate_username(username)
+    validate_password(password)
     create_user(conn, username, password, role)
     audit(conn, "user_create", actor, source, "success", username)
+
+
+def backup_database(conn, actor: str, out_dir: Path, source: str = "local") -> Path:
+    """Admin only. Copy the live database, encrypt it, and audit the result.
+
+    The key comes from BACKUP_KEY_FILE and must differ from RECORDS_KEY_FILE, so one leaked
+    key does not expose both the contact field and the backups.
+    """
+    _authorise(conn, actor, "run_backup", source)
+    key_file = os.environ.get("BACKUP_KEY_FILE")
+    if not key_file or not Path(key_file).is_file():
+        raise RuntimeError("set BACKUP_KEY_FILE to an existing Fernet key file")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    target = out_dir / f"portal-{stamp}.enc"
+    with tempfile.TemporaryDirectory() as tmp:
+        plain = Path(tmp) / "portal.db"
+        copy = sqlite3.connect(plain)
+        conn.backup(copy)  # consistent snapshot of the live database
+        copy.close()
+        crypto_tools.encrypt_backup(plain, target, Path(key_file))
+    audit(conn, "backup", actor, source, "success", target.name)
+    return target
 
 
 def render_record_html(record: dict) -> str:
@@ -345,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
         print("login failed")
         return 1
     print(f"logged in as {username} ({role})")
-    print("commands: view <id> | search <text> | programme <id> <text> | quit")
+    print("commands: view <id> | search <text> | programme <id> <text> | backup <dir> | quit")
     while True:
         line = input("> ").strip()
         if line in ("quit", "exit", ""):
@@ -360,6 +430,8 @@ def main(argv: list[str] | None = None) -> int:
             elif parts[0] == "programme":
                 update_programme(conn, username, int(parts[1]), parts[2])
                 print("updated")
+            elif parts[0] == "backup":
+                print(f"wrote {backup_database(conn, username, Path(parts[1]))}")
             else:
                 print("unknown command")
         except (AccessDenied, LookupError, ValueError, IndexError) as exc:

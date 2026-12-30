@@ -1,0 +1,12 @@
+control_id,cost,risk_id,risk_evidence,estimated_benefit,basis,selected_B6,selected_B10
+C01,1,R1,EV-06,14,estimate,True,True
+C02,2,R2,EV-09,15,measured,True,True
+C03,2,R3,EV-10,12,measured,True,True
+C04,2,R5,SIMULATED: 40 attempts/min from one host (lab simulation),8,estimate,False,True
+C05,1,R5,SIMULATED: 40 attempts/min from one host (lab simulation),6,estimate,True,False
+C06,1,R4,EV-12,4,estimate,False,True
+C07,3,R4,EV-12,5,estimate,False,False
+C07,3,R5,SIMULATED: 40 attempts/min from one host (lab simulation),3,estimate,False,False
+C08,2,R6,SIMULATED: altered file with stale manifest (see EV-06 test),6,estimate,False,True
+C09,3,R1,EV-06,3,estimate,False,False
+C09,3,R3,EV-10,5,estimate,False,False

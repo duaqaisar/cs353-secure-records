@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -210,6 +211,81 @@ class CryptoTests(unittest.TestCase):
         crypto_tools.generate_fernet_key(key)
         with self.assertRaises(FileExistsError):
             crypto_tools.generate_fernet_key(key)
+
+
+class InputValidationTests(PortalTestCase):
+    def test_script_in_programme_rejected_and_record_unchanged(self):
+        with self.assertRaises(ValueError):
+            app.update_programme(self.conn, "staff1", 1, "<script>x</script>")
+        self.assertEqual(app.get_record(self.conn, "staff1", 1)["programme"], "BS CS")
+
+    def test_authorisation_checked_before_validation(self):
+        # A student's bad input is an access denial, not a validation message, and is audited.
+        with self.assertRaises(app.AccessDenied):
+            app.update_programme(self.conn, "student1", 1, "<script>x</script>")
+
+    def test_search_term_rules(self):
+        with self.assertRaises(ValueError):
+            app.search_records(self.conn, "staff1", "")
+        with self.assertRaises(ValueError):
+            app.search_records(self.conn, "staff1", "a\x00b")
+        with self.assertRaises(ValueError):
+            app.search_records(self.conn, "staff1", "x" * 65)
+
+    def test_programme_rules(self):
+        self.assertEqual(app.validate_programme("  BS Cyber Security  "), "BS Cyber Security")
+        for bad in ["", "x" * 101, "<b>bold</b>", "BS; DROP TABLE records", "line\nbreak"]:
+            with self.assertRaises(ValueError, msg=bad):
+                app.validate_programme(bad)
+
+    def test_username_and_password_rules(self):
+        with self.assertRaises(ValueError):
+            app.create_user_as(self.conn, "admin1", "Bad User!", "long-enough-pw-1", "student")
+        with self.assertRaises(ValueError):
+            app.create_user_as(self.conn, "admin1", "good.user", "short", "student")
+
+
+class BackupTests(PortalTestCase):
+    def setUp(self):
+        super().setUp()
+        self.backup_key = self.key_file.parent / "backup.key"
+        self.backup_key.write_bytes(Fernet.generate_key())
+        os.environ["BACKUP_KEY_FILE"] = str(self.backup_key)
+        self.addCleanup(os.environ.pop, "BACKUP_KEY_FILE", None)
+
+    def test_admin_backup_encrypts_restores_and_is_audited(self):
+        out = app.backup_database(self.conn, "admin1", self.key_file.parent / "bk")
+        self.assertTrue(out.name.endswith(".enc"))
+        self.assertNotIn(b"Ayesha Khan", out.read_bytes())
+        plain = self.key_file.parent / "restored.db"
+        crypto_tools.restore_backup(out, plain, self.backup_key)
+        restored = sqlite3.connect(plain)
+        count = restored.execute("SELECT COUNT(*) FROM records").fetchone()[0]
+        restored.close()
+        self.assertEqual(count, 2)
+        row = self.conn.execute(
+            "SELECT outcome FROM audit_log WHERE event_type='backup' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        self.assertEqual(row["outcome"], "success")
+
+    def test_staff_backup_denied_and_audited(self):
+        with self.assertRaises(app.AccessDenied):
+            app.backup_database(self.conn, "staff1", self.key_file.parent / "bk")
+        row = self.conn.execute(
+            "SELECT outcome, resource FROM audit_log WHERE event_type='authz' "
+            "ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        self.assertEqual((row["outcome"], row["resource"]), ("deny", "run_backup"))
+
+    def test_tampered_backup_is_refused(self):
+        from cryptography.fernet import InvalidToken
+
+        out = app.backup_database(self.conn, "admin1", self.key_file.parent / "bk")
+        blob = bytearray(out.read_bytes())
+        blob[-5] ^= 0x01
+        out.write_bytes(bytes(blob))
+        with self.assertRaises(InvalidToken):
+            crypto_tools.restore_backup(out, self.key_file.parent / "x.db", self.backup_key)
 
 
 if __name__ == "__main__":

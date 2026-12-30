@@ -30,7 +30,7 @@ Requires Python 3.11 or newer.
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
-python -m unittest -v                          # 56 tests
+python -m unittest -v                          # 67 tests
 
 python scripts/generate_synthetic.py           # rebuild data/normal and data/altered
 python -m engine.run_analysis --data data/normal  --out out/normal  --budgets 6 10
@@ -41,7 +41,7 @@ To also check the manifest signature (Lab 05), pass your public key and the sign
 
 ```bash
 python -m engine.run_analysis --data data/normal --out out/normal \
-    --public-key sign.pub --manifest-sig manifest.sig
+    --public-key sign.pub --manifest-sig manifest.sig --measured out/improvements_measured.csv
 ```
 
 Without these options the signature is reported as `not_checked`. With a wrong or missing signature, every evidence file is marked untrusted.
@@ -53,7 +53,9 @@ Open `out/altered/report.html` in a browser for the readable report.
 ```bash
 python -m portal.records_app demo --db portal_demo.db --key-file portal_demo.key   # prints demo passwords once
 export RECORDS_KEY_FILE=portal_demo.key
-python -m portal.records_app run --db portal_demo.db      # log in, then: view 1 | search Ayesha | programme 1 BS AI | quit
+python -c "from cryptography.fernet import Fernet; open('portal_backup.key','wb').write(Fernet.generate_key())"
+export BACKUP_KEY_FILE=portal_backup.key   # a second key, separate from RECORDS_KEY_FILE
+python -m portal.records_app run --db portal_demo.db      # log in, then: view 1 | search Ayesha | programme 1 BS AI | backup backups | quit
 python -m portal.records_app export-audit --db portal_demo.db --out audit_events.csv
 # The engine needs a folder with all five CSVs. Copy assets, checks, risks and controls from
 # data/normal, then copy audit_events.csv in as events.csv:
@@ -89,10 +91,12 @@ The same three checks run on every push and pull request in `.github/workflows/c
 | `scripts/generate_synthetic.py` | Deterministic synthetic data, attacks, malformed rows and tampering. |
 | `data/normal/`, `data/altered/` | Inputs. `altered` has labelled attacks and a changed evidence file. |
 | `out/normal/`, `out/altered/` | Results produced by the engine for the two datasets. |
-| `tests/` | 56 unit tests: engine, portal, crypto, manifest signature and before/after controls. |
+| `tests/` | 67 unit tests: engine, portal, crypto, manifest signature and before/after controls. |
 | `docs/LAB_CHECKLIST.md` | What to run and record on your own VM. |
 | `docs/ALGORITHMS.md` | Pseudocode, flowchart and complexity for every algorithm. |
+| `docs/THREAT_MODEL.md` | STRIDE threats per asset, with mitigations, tests and evidence to collect. |
 | `scripts/before_after.py` | Measured before/after retest of C02 (SQL) and C03 (XSS). |
+| `out/*/control_trace.csv` | Each control, the risk it affects, that risk's evidence, and whether it was selected. |
 | `.github/workflows/ci.yml` | CI: flake8, black, unit tests and engine reproduction. |
 | `.flake8`, `pyproject.toml`, `requirements-dev.txt` | Lint, format and dev dependency settings. |
 

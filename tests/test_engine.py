@@ -284,5 +284,36 @@ class ManifestSignatureTests(unittest.TestCase):
         self.assertEqual(res["manifest_signature"], "not_checked")
 
 
+class TraceabilityTests(unittest.TestCase):
+    """Every recommendation must trace to a risk and an evidence file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.out = Path(self.tmp.name) / "out"
+        measured = ROOT / "out" / "improvements_measured.csv"
+        from engine.run_analysis import run
+
+        self.results = run(NORMAL, self.out, [6, 10], measured=measured)
+
+    def test_control_trace_rows_cite_evidence(self):
+        with (self.out / "control_trace.csv").open(newline="", encoding="utf-8") as h:
+            rows = list(csv.DictReader(h))
+        self.assertTrue(rows)
+        self.assertTrue(all(r["risk_evidence"] for r in rows))
+        self.assertTrue(all(r["risk_id"].startswith("R") for r in rows))
+
+    def test_measured_controls_labelled_measured(self):
+        with (self.out / "control_trace.csv").open(newline="", encoding="utf-8") as h:
+            basis = {(r["control_id"]): r["basis"] for r in csv.DictReader(h)}
+        self.assertEqual(basis["C02"], "measured")
+        self.assertEqual(basis["C03"], "measured")
+        self.assertEqual(basis["C01"], "estimate")
+
+    def test_measured_results_included_in_results(self):
+        ids = {r["control_id"] for r in self.results["measured_improvements"]}
+        self.assertEqual(ids, {"C02", "C03"})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -99,8 +99,17 @@ def run(
     budgets: list[int],
     public_key: Path | None = None,
     manifest_sig: Path | None = None,
+    measured: Path | None = None,
 ) -> dict:
     ds = ingest.load_dataset(data_dir)
+
+    # Measured before/after results (scripts/before_after.py). Kept separate from the
+    # optimiser's estimated benefits, and reported with its own basis column.
+    measured_rows: list[dict] = []
+    if measured is not None and measured.is_file():
+        with measured.open(newline="", encoding="utf-8") as handle:
+            measured_rows = list(csv.DictReader(handle))
+    measured_ids = {r["control_id"] for r in measured_rows}
 
     # Ground truth: optional file listing injected attack event IDs.
     truth_path = data_dir / "ground_truth.csv"
@@ -148,6 +157,7 @@ def run(
         },
         "data_quality_issues": len(ds.issues),
         "manifest_signature": sig_status,
+        "measured_improvements": measured_rows,
         "evidence_verification": evidence,
         "alerts": [a.as_row() for a in alerts],
         "alert_evaluation": evaluation,
@@ -192,6 +202,27 @@ def run(
                 }
             )
     _write_csv(out_dir / "optimisation.csv", opt_rows)
+
+    # Traceability: every recommended control -> each risk it affects -> that risk's evidence.
+    # selected_B<n> shows whether the optimiser picked the control at each budget.
+    risks_by_id = {r["risk_id"]: r for r in risks}
+    trace_rows = []
+    for c in controls:
+        for risk_id, benefit in c.benefits:
+            row = {
+                "control_id": c.control_id,
+                "cost": c.cost,
+                "risk_id": risk_id,
+                "risk_evidence": risks_by_id.get(risk_id, {}).get("evidence", ""),
+                "estimated_benefit": benefit,
+                "basis": "measured" if c.control_id in measured_ids else "estimate",
+            }
+            for budget, comp in comparisons.items():
+                row[f"selected_B{budget}"] = c.control_id in comp["optimal"]["selected"]
+            trace_rows.append(row)
+    _write_csv(out_dir / "control_trace.csv", trace_rows)
+    if measured_rows:
+        _write_csv(out_dir / "measured_improvements.csv", measured_rows)
 
     (out_dir / "results.json").write_text(
         json.dumps(results, indent=2, default=str), encoding="utf-8"
@@ -332,8 +363,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--manifest-sig", type=Path, help="signature file for evidence_manifest.csv"
     )
+    parser.add_argument(
+        "--measured", type=Path, help="measured_improvements CSV from scripts/before_after.py"
+    )
     args = parser.parse_args(argv)
-    results = run(args.data, args.out, args.budgets, args.public_key, args.manifest_sig)
+    results = run(
+        args.data, args.out, args.budgets, args.public_key, args.manifest_sig, args.measured
+    )
     print(f"alerts={len(results['alerts'])} issues={results['data_quality_issues']} out={args.out}")
     return 0
 

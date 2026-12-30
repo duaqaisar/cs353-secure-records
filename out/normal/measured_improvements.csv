@@ -1,0 +1,8 @@
+control_id,lab,test,input,before_result,after_result,verdict
+C02,10,normal name,Ayesha,['Ayesha Khan'],['Ayesha Khan'],no difference
+C02,10,unbalanced quote (malformed),Ayesha',ERROR: OperationalError,[],before unsafe / after safe
+C02,10,boolean tautology (SQL-shaped),' OR '1'='1,"['Ayesha Khan', 'Bilal Ahmed', 'Sara Malik']",[],before unsafe / after safe
+C02,10,LIKE wildcard,%,"['Ayesha Khan', 'Bilal Ahmed', 'Sara Malik']",[],before unsafe / after safe
+C03,11,plain text,Ayesha Khan,text,text (escaped),no difference
+C03,11,harmless tag,<b>bold</b>,markup active,text (escaped),before unsafe / after safe
+C03,11,script-shaped text,<script>x</script>,markup active,text (escaped),before unsafe / after safe
