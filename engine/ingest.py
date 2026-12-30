@@ -4,6 +4,7 @@ Bad rows are never allowed to crash the run. Each rejected or altered row is
 recorded as an Issue so the data-quality report can show exactly what was
 dropped and why. Raw values are kept next to the normalised ones.
 """
+
 from __future__ import annotations
 
 import csv
@@ -28,9 +29,10 @@ SEVERITIES = {"low", "medium", "high", "critical"}
 class Issue:
     file: str
     line: int
-    kind: str      # missing_field | bad_timestamp | invalid_value | duplicate | unreadable | timezone_assumed
+    # missing_field | bad_timestamp | invalid_value | duplicate | unreadable | timezone_assumed
+    kind: str
     detail: str
-    action: str    # rejected | dropped_duplicate | kept_with_warning
+    action: str  # rejected | dropped_duplicate | kept_with_warning
 
 
 @dataclass
@@ -100,7 +102,15 @@ def load_dataset(data_dir: Path) -> Dataset:
                 continue  # rejection already recorded as an Issue
             if cleaned[id_field] in seen_ids:
                 # Keep the first valid occurrence; a rejected row never claims an ID.
-                issues.append(Issue(name, line, "duplicate", f"{id_field}={cleaned[id_field]}", "dropped_duplicate"))
+                issues.append(
+                    Issue(
+                        name,
+                        line,
+                        "duplicate",
+                        f"{id_field}={cleaned[id_field]}",
+                        "dropped_duplicate",
+                    )
+                )
                 continue
             seen_ids.add(cleaned[id_field])
             target.append(cleaned)
@@ -124,7 +134,11 @@ def _validate_row(name: str, line: int, row: dict, ds: Dataset) -> dict | None:
             issues.append(Issue(name, line, "bad_timestamp", repr(row["timestamp"]), "rejected"))
             return None
         if assumed:
-            issues.append(Issue(name, line, "timezone_assumed", "no offset; treated as UTC", "kept_with_warning"))
+            issues.append(
+                Issue(
+                    name, line, "timezone_assumed", "no offset; treated as UTC", "kept_with_warning"
+                )
+            )
         row["timestamp_raw"] = row["timestamp"]
         row["timestamp_utc"] = ts
         row["timestamp"] = ts.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -132,16 +146,22 @@ def _validate_row(name: str, line: int, row: dict, ds: Dataset) -> dict | None:
 
     if name == "events.csv":
         if "severity" in row and row["severity"] and row["severity"].lower() not in SEVERITIES:
-            issues.append(Issue(name, line, "invalid_value", f"severity={row['severity']!r}", "rejected"))
+            issues.append(
+                Issue(name, line, "invalid_value", f"severity={row['severity']!r}", "rejected")
+            )
             return None
         if row.get("outcome", "").lower() not in {"success", "failure"}:
-            issues.append(Issue(name, line, "invalid_value", f"outcome={row['outcome']!r}", "rejected"))
+            issues.append(
+                Issue(name, line, "invalid_value", f"outcome={row['outcome']!r}", "rejected")
+            )
             return None
         row["outcome"] = row["outcome"].lower()
 
     if name == "checks.csv":
         if row["outcome"].lower() not in CHECK_OUTCOMES:
-            issues.append(Issue(name, line, "invalid_value", f"outcome={row['outcome']!r}", "rejected"))
+            issues.append(
+                Issue(name, line, "invalid_value", f"outcome={row['outcome']!r}", "rejected")
+            )
             return None
         row["outcome"] = row["outcome"].lower()
 
@@ -155,10 +175,20 @@ def _validate_row(name: str, line: int, row: dict, ds: Dataset) -> dict | None:
         try:
             likelihood, impact = int(row["likelihood"]), int(row["impact"])
         except ValueError:
-            issues.append(Issue(name, line, "invalid_value", "L or I is not an integer", "rejected"))
+            issues.append(
+                Issue(name, line, "invalid_value", "L or I is not an integer", "rejected")
+            )
             return None
         if not (1 <= likelihood <= 5 and 1 <= impact <= 5):
-            issues.append(Issue(name, line, "invalid_value", f"L={likelihood}, I={impact} outside 1-5", "rejected"))
+            issues.append(
+                Issue(
+                    name,
+                    line,
+                    "invalid_value",
+                    f"L={likelihood}, I={impact} outside 1-5",
+                    "rejected",
+                )
+            )
             return None
         row["likelihood"], row["impact"] = likelihood, impact
         row["score"] = likelihood * impact
@@ -169,7 +199,15 @@ def _validate_row(name: str, line: int, row: dict, ds: Dataset) -> dict | None:
         except ValueError:
             cost = 0
         if cost <= 0:
-            issues.append(Issue(name, line, "invalid_value", f"cost={row['cost']!r} must be a positive integer", "rejected"))
+            issues.append(
+                Issue(
+                    name,
+                    line,
+                    "invalid_value",
+                    f"cost={row['cost']!r} must be a positive integer",
+                    "rejected",
+                )
+            )
             return None
         row["cost"] = cost
         row["dependencies"] = _split(row.get("dependencies", ""))

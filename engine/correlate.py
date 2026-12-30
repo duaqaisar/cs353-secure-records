@@ -5,6 +5,7 @@ back to raw records. Rules are plain functions with explicit thresholds; the
 DEFAULT_CONFIG dict is the single place to tune them and is written to the
 output so a reader can reproduce the run.
 """
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -41,7 +42,7 @@ class Alert:
     event_ids: list[str]
     observed: str
     confidence: str  # high | medium
-    status: str      # always "unconfirmed" until an analyst reviews it
+    status: str  # always "unconfirmed" until an analyst reviews it
 
     def as_row(self) -> dict:
         row = asdict(self)
@@ -73,19 +74,27 @@ def failed_login_bursts(events: list[dict], cfg: dict) -> list[dict]:
         i = 0
         while i < len(evs):
             j = i
-            while j < len(evs) and (evs[j]["timestamp_utc"] - evs[i]["timestamp_utc"]).total_seconds() <= window:
+            while (
+                j < len(evs)
+                and (evs[j]["timestamp_utc"] - evs[i]["timestamp_utc"]).total_seconds() <= window
+            ):
                 j += 1
             if j - i >= cfg["threshold"]:
                 block = evs[i:j]
-                found.append({
-                    "rule": "failed_login_burst",
-                    "subject": account,
-                    "start": block[0]["timestamp_utc"],
-                    "end": block[-1]["timestamp_utc"],
-                    "event_ids": [e["event_id"] for e in block],
-                    "observed": f"{len(block)} failed logins for {account} within {cfg['window_minutes']} min",
-                    "confidence": "medium",
-                })
+                found.append(
+                    {
+                        "rule": "failed_login_burst",
+                        "subject": account,
+                        "start": block[0]["timestamp_utc"],
+                        "end": block[-1]["timestamp_utc"],
+                        "event_ids": [e["event_id"] for e in block],
+                        "observed": (
+                            f"{len(block)} failed logins for {account} "
+                            f"within {cfg['window_minutes']} min"
+                        ),
+                        "confidence": "medium",
+                    }
+                )
                 i = j
             else:
                 i += 1
@@ -97,15 +106,20 @@ def unexpected_services(events: list[dict], cfg: dict) -> list[dict]:
     found = []
     for e in events:
         if e["type"] == "service_start" and e.get("resource", "") not in allow:
-            found.append({
-                "rule": "unexpected_service",
-                "subject": e.get("resource") or e["source"],
-                "start": e["timestamp_utc"],
-                "end": e["timestamp_utc"],
-                "event_ids": [e["event_id"]],
-                "observed": f"service {e.get('resource') or '(unnamed)'} started on {e['source']} and is not allowlisted",
-                "confidence": "high",
-            })
+            found.append(
+                {
+                    "rule": "unexpected_service",
+                    "subject": e.get("resource") or e["source"],
+                    "start": e["timestamp_utc"],
+                    "end": e["timestamp_utc"],
+                    "event_ids": [e["event_id"]],
+                    "observed": (
+                        f"service {e.get('resource') or '(unnamed)'} "
+                        f"started on {e['source']} and is not allowlisted"
+                    ),
+                    "confidence": "high",
+                }
+            )
     return found
 
 
@@ -114,16 +128,22 @@ def protected_file_changes(events: list[dict], cfg: dict) -> list[dict]:
     found = []
     for e in events:
         resource = e.get("resource", "")
-        if e["type"] == "file_change" and resource.startswith(cfg["protected_prefix"]) and e["account"] not in admins:
-            found.append({
-                "rule": "protected_file_change",
-                "subject": resource,
-                "start": e["timestamp_utc"],
-                "end": e["timestamp_utc"],
-                "event_ids": [e["event_id"]],
-                "observed": f"non-admin account {e['account']} changed {resource}",
-                "confidence": "high",
-            })
+        if (
+            e["type"] == "file_change"
+            and resource.startswith(cfg["protected_prefix"])
+            and e["account"] not in admins
+        ):
+            found.append(
+                {
+                    "rule": "protected_file_change",
+                    "subject": resource,
+                    "start": e["timestamp_utc"],
+                    "end": e["timestamp_utc"],
+                    "event_ids": [e["event_id"]],
+                    "observed": f"non-admin account {e['account']} changed {resource}",
+                    "confidence": "high",
+                }
+            )
     return found
 
 
@@ -154,14 +174,25 @@ def run_rules(events: list[dict], config: dict = DEFAULT_CONFIG) -> list[Alert]:
 def build_timeline(alerts: list[Alert], checks: list[dict]) -> list[dict]:
     """One ordered list of alerts and security checks, ordered by UTC time then ID."""
     entries = [
-        {"time_utc": a.start_utc, "entry_type": "alert", "id": a.alert_id,
-         "description": a.observed, "linked_ids": ";".join(a.event_ids), "confidence": a.confidence}
+        {
+            "time_utc": a.start_utc,
+            "entry_type": "alert",
+            "id": a.alert_id,
+            "description": a.observed,
+            "linked_ids": ";".join(a.event_ids),
+            "confidence": a.confidence,
+        }
         for a in alerts
     ]
     entries += [
-        {"time_utc": _iso(c["timestamp_utc"]), "entry_type": "check", "id": c["check_id"],
-         "description": f"{c['outcome']} on {c['asset_id']}", "linked_ids": c["evidence_id"],
-         "confidence": "measured"}
+        {
+            "time_utc": _iso(c["timestamp_utc"]),
+            "entry_type": "check",
+            "id": c["check_id"],
+            "description": f"{c['outcome']} on {c['asset_id']}",
+            "linked_ids": c["evidence_id"],
+            "confidence": "measured",
+        }
         for c in checks
     ]
     entries.sort(key=lambda t: (t["time_utc"], t["entry_type"], t["id"]))

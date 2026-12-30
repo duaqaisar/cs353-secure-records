@@ -174,7 +174,7 @@
         "reduction": 47,
         "candidates_enumerated": 512,
         "feasible_candidates": 104,
-        "runtime_ms": 0.48,
+        "runtime_ms": 0.548,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -199,7 +199,7 @@
         "reduction": 39,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.007,
+        "runtime_ms": 0.008,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -253,7 +253,7 @@
         "reduction": 59,
         "candidates_enumerated": 512,
         "feasible_candidates": 236,
-        "runtime_ms": 1.01,
+        "runtime_ms": 1.086,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -280,7 +280,7 @@
         "reduction": 57,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.009,
+        "runtime_ms": 0.01,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,

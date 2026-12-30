@@ -1,7 +1,7 @@
 budget,method,selected,cost,original_total_risk,residual_total_risk,reduction,candidates_enumerated,feasible_candidates,runtime_ms
-6,exhaustive,C01;C02;C03;C05,6,67,20,47,512,104,0.489
-6,baseline_lowest_cost_first,C01;C02;C05;C06,5,67,28,39,9,,0.007
+6,exhaustive,C01;C02;C03;C05,6,67,20,47,512,104,0.553
+6,baseline_lowest_cost_first,C01;C02;C05;C06,5,67,28,39,9,,0.008
 6,baseline_highest_benefit_per_credit,C01;C02;C03;C05,6,67,20,47,9,,0.007
-10,exhaustive,C01;C02;C03;C04;C06;C08,10,67,8,59,512,236,1.051
+10,exhaustive,C01;C02;C03;C04;C06;C08,10,67,8,59,512,236,1.107
 10,baseline_lowest_cost_first,C01;C02;C03;C05;C06;C08,9,67,10,57,9,,0.009
 10,baseline_highest_benefit_per_credit,C01;C02;C03;C05;C06;C08,9,67,10,57,9,,0.009

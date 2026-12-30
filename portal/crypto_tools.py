@@ -5,6 +5,7 @@
 - Manifest signing uses Ed25519. A changed manifest or signature makes verification
   return False. Private keys must never be committed; keep them outside the repo.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,8 +15,8 @@ from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-
 # ---------- symmetric backups ----------
+
 
 def generate_fernet_key(key_file: Path) -> None:
     if key_file.exists():
@@ -36,14 +37,23 @@ def restore_backup(src_enc: Path, dst: Path, key_file: Path) -> None:
 
 # ---------- asymmetric signatures ----------
 
+
 def generate_signing_keypair(private_path: Path, public_path: Path) -> None:
     if private_path.exists():
         raise FileExistsError(f"{private_path} exists; refusing to overwrite a key")
     key = Ed25519PrivateKey.generate()
-    private_path.write_bytes(key.private_bytes(
-        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
-    public_path.write_bytes(key.public_key().public_bytes(
-        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    private_path.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    public_path.write_bytes(
+        key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+    )
 
 
 def sign_file(private_path: Path, target: Path, sig_path: Path) -> None:

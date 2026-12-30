@@ -11,6 +11,7 @@ and the candidate count is reported with the runtime so the cost is visible. Tie
 are broken by (1) lower total residual, (2) lower total cost, (3) lexicographically
 smallest sorted control-ID tuple. Two greedy baselines are provided for comparison.
 """
+
 from __future__ import annotations
 
 import itertools
@@ -23,7 +24,7 @@ from fractions import Fraction
 class Control:
     control_id: str
     cost: int
-    benefits: tuple[tuple[str, int], ...]   # (risk_id, b_ij), sorted by risk_id
+    benefits: tuple[tuple[str, int], ...]  # (risk_id, b_ij), sorted by risk_id
     dependencies: tuple[str, ...]
     conflicts: tuple[str, ...]
 
@@ -69,13 +70,15 @@ def build_problem(controls_rows: list[dict], risk_scores: dict[str, int]):
         if missing:
             rejected.append((row["control_id"], f"unknown dependency {missing}"))
             continue
-        accepted.append(Control(
-            control_id=row["control_id"],
-            cost=row["cost"],
-            benefits=tuple(sorted(benefits.items())),
-            dependencies=tuple(row["dependencies"]),
-            conflicts=tuple(row["conflicts"]),
-        ))
+        accepted.append(
+            Control(
+                control_id=row["control_id"],
+                cost=row["cost"],
+                benefits=tuple(sorted(benefits.items())),
+                dependencies=tuple(row["dependencies"]),
+                conflicts=tuple(row["conflicts"]),
+            )
+        )
     # Conflicts are symmetric: a conflict listed on either side applies to both.
     ids = {c.control_id for c in accepted}
     sym: dict[str, set[str]] = {c.control_id: set() for c in accepted}
@@ -120,8 +123,8 @@ def optimise(risk_scores: dict[str, int], controls: list[Control], budget: int) 
     started = time.perf_counter()
     original = sum(risk_scores.values())
     best_key, best_set = None, []
-    explored = 0          # subsets that passed budget and constraint checks
-    enumerated = 0        # all subsets generated
+    explored = 0  # subsets that passed budget and constraint checks
+    enumerated = 0  # all subsets generated
     for k in range(len(controls) + 1):
         for combo in itertools.combinations(controls, k):
             enumerated += 1
@@ -136,8 +139,16 @@ def optimise(risk_scores: dict[str, int], controls: list[Control], budget: int) 
             if best_key is None or key < best_key:
                 best_key, best_set = key, list(combo)
     elapsed_ms = (time.perf_counter() - started) * 1000
-    return _summarise("exhaustive", best_set, risk_scores, original, budget,
-                      enumerated=enumerated, feasible=explored, runtime_ms=elapsed_ms)
+    return _summarise(
+        "exhaustive",
+        best_set,
+        risk_scores,
+        original,
+        budget,
+        enumerated=enumerated,
+        feasible=explored,
+        runtime_ms=elapsed_ms,
+    )
 
 
 def _greedy(name: str, order: list[Control], risk_scores: dict[str, int], budget: int) -> dict:
@@ -149,8 +160,16 @@ def _greedy(name: str, order: list[Control], risk_scores: dict[str, int], budget
         if feasibility(trial, budget) is None:
             chosen = trial
     elapsed_ms = (time.perf_counter() - started) * 1000
-    return _summarise(name, chosen, risk_scores, original, budget,
-                      enumerated=len(order), feasible=None, runtime_ms=elapsed_ms)
+    return _summarise(
+        name,
+        chosen,
+        risk_scores,
+        original,
+        budget,
+        enumerated=len(order),
+        feasible=None,
+        runtime_ms=elapsed_ms,
+    )
 
 
 def baseline_lowest_cost(risk_scores, controls, budget) -> dict:
@@ -159,11 +178,15 @@ def baseline_lowest_cost(risk_scores, controls, budget) -> dict:
 
 
 def baseline_benefit_per_credit(risk_scores, controls, budget) -> dict:
-    order = sorted(controls, key=lambda c: (-Fraction(c.isolated_benefit, c.cost), c.cost, c.control_id))
+    order = sorted(
+        controls, key=lambda c: (-Fraction(c.isolated_benefit, c.cost), c.cost, c.control_id)
+    )
     return _greedy("baseline_highest_benefit_per_credit", order, risk_scores, budget)
 
 
-def _summarise(method, selected, risk_scores, original, budget, *, enumerated, feasible, runtime_ms):
+def _summarise(
+    method, selected, risk_scores, original, budget, *, enumerated, feasible, runtime_ms
+):
     residual = residual_total(risk_scores, selected)
     return {
         "method": method,

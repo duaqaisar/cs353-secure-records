@@ -15,6 +15,7 @@ Security properties implemented here:
 
 All data is fictional. Run `python -m portal.records_app demo` to create a demo database.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -75,6 +76,7 @@ class AccessDenied(PermissionError):
 
 # ---------- passwords ----------
 
+
 def hash_password(password: str, salt: bytes | None = None) -> str:
     salt = salt or secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS)
@@ -88,12 +90,14 @@ def verify_password(password: str, stored: str) -> bool:
         return False
     if scheme != "pbkdf2_sha256":
         return False
-    candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"),
-                                    bytes.fromhex(salt_hex), int(iterations))
+    candidate = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iterations)
+    )
     return hmac.compare_digest(candidate.hex(), digest_hex)
 
 
 # ---------- database ----------
+
 
 def connect(db_path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path)
@@ -107,7 +111,9 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def audit(conn, event_type: str, account: str, source: str, outcome: str, resource: str = "") -> None:
+def audit(
+    conn, event_type: str, account: str, source: str, outcome: str, resource: str = ""
+) -> None:
     conn.execute(
         "INSERT INTO audit_log (timestamp_utc, event_type, account, source, outcome, resource) "
         "VALUES (?, ?, ?, ?, ?, ?)",
@@ -119,8 +125,10 @@ def audit(conn, event_type: str, account: str, source: str, outcome: str, resour
 def create_user(conn, username: str, password: str, role: str) -> None:
     if role not in ROLES:
         raise ValueError(f"unknown role {role!r}")
-    conn.execute("INSERT INTO users (username, role, password_hash) VALUES (?, ?, ?)",
-                 (username, role, hash_password(password)))
+    conn.execute(
+        "INSERT INTO users (username, role, password_hash) VALUES (?, ?, ?)",
+        (username, role, hash_password(password)),
+    )
     conn.commit()
 
 
@@ -131,7 +139,9 @@ def _role_of(conn, username: str) -> str | None:
 
 def login(conn, username: str, password: str, source: str = "local") -> str | None:
     """Return the role on success, None on failure. Both outcomes are audited."""
-    row = conn.execute("SELECT role, password_hash FROM users WHERE username = ?", (username,)).fetchone()
+    row = conn.execute(
+        "SELECT role, password_hash FROM users WHERE username = ?", (username,)
+    ).fetchone()
     ok = bool(row) and verify_password(password, row["password_hash"])
     audit(conn, "login", username, source, "success" if ok else "failure")
     return row["role"] if ok else None
@@ -150,7 +160,8 @@ def get_record(conn, actor: str, record_id: int, source: str = "local") -> dict:
     """Students may read only their own record. Staff and admins may read any."""
     role = _role_of(conn, actor)
     row = conn.execute(
-        "SELECT record_id, owner, full_name, programme, contact_enc FROM records WHERE record_id = ?",
+        "SELECT record_id, owner, full_name, programme, contact_enc "
+        "FROM records WHERE record_id = ?",
         (record_id,),
     ).fetchone()
     if row is None:
@@ -180,14 +191,18 @@ def search_records(conn, actor: str, term: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def update_programme(conn, actor: str, record_id: int, programme: str, source: str = "local") -> None:
+def update_programme(
+    conn, actor: str, record_id: int, programme: str, source: str = "local"
+) -> None:
     _authorise(conn, actor, "update_record", source)
     conn.execute("UPDATE records SET programme = ? WHERE record_id = ?", (programme, record_id))
     conn.commit()
     audit(conn, "record_update", actor, source, "success", f"record:{record_id}")
 
 
-def create_user_as(conn, actor: str, username: str, password: str, role: str, source: str = "local") -> None:
+def create_user_as(
+    conn, actor: str, username: str, password: str, role: str, source: str = "local"
+) -> None:
     _authorise(conn, actor, "manage_users", source)
     create_user(conn, username, password, role)
     audit(conn, "user_create", actor, source, "success", username)
@@ -196,24 +211,48 @@ def create_user_as(conn, actor: str, username: str, password: str, role: str, so
 def render_record_html(record: dict) -> str:
     """Escape every stored value. Harmless markup in a name must display as text."""
     fields = ("record_id", "full_name", "programme", "contact")
-    rows = "".join(f"<tr><th>{html.escape(f)}</th><td>{html.escape(str(record[f]))}</td></tr>" for f in fields)
+    rows = "".join(
+        f"<tr><th>{html.escape(f)}</th><td>{html.escape(str(record[f]))}</td></tr>" for f in fields
+    )
     return f"<table>{rows}</table>"
 
 
 def export_audit_csv(conn, path: Path) -> int:
     """Write audit rows as events.csv for the analysis engine. Returns the row count."""
     rows = conn.execute(
-        "SELECT id, timestamp_utc, event_type, source, account, outcome, resource FROM audit_log ORDER BY id"
+        "SELECT id, timestamp_utc, event_type, source, account, outcome, resource "
+        "FROM audit_log ORDER BY id"
     ).fetchall()
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["event_id", "timestamp", "type", "source", "account", "outcome", "resource", "severity"])
+        writer.writerow(
+            [
+                "event_id",
+                "timestamp",
+                "type",
+                "source",
+                "account",
+                "outcome",
+                "resource",
+                "severity",
+            ]
+        )
         for r in rows:
             # The engine's event schema accepts only success|failure. Authorisation
             # decisions map allow->success and deny->failure; the event type keeps the meaning.
             outcome = {"allow": "success", "deny": "failure"}.get(r["outcome"], r["outcome"])
-            writer.writerow([f"A{r['id']:06d}", r["timestamp_utc"], r["event_type"], r["source"],
-                             r["account"], outcome, r["resource"], ""])
+            writer.writerow(
+                [
+                    f"A{r['id']:06d}",
+                    r["timestamp_utc"],
+                    r["event_type"],
+                    r["source"],
+                    r["account"],
+                    outcome,
+                    r["resource"],
+                    "",
+                ]
+            )
     return len(rows)
 
 
@@ -256,7 +295,9 @@ def init_demo(db_path: Path, key_file: Path) -> dict:
     os.environ["RECORDS_KEY_FILE"] = str(key_file)
     conn = connect(db_path)
     passwords = {}
-    for name, role in [("admin.demo", "admin"), ("staff.demo", "staff")] + [(n[2], "student") for n in DEMO_RECORDS]:
+    for name, role in [("admin.demo", "admin"), ("staff.demo", "staff")] + [
+        (n[2], "student") for n in DEMO_RECORDS
+    ]:
         pw = secrets.token_urlsafe(12)
         passwords[name] = pw
         create_user(conn, name, pw, role)
@@ -280,7 +321,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "demo":
         if args.db.exists():
-            print(f"{args.db} already exists; delete it first to re-create the demo", file=sys.stderr)
+            print(
+                f"{args.db} already exists; delete it first to re-create the demo", file=sys.stderr
+            )
             return 1
         creds = init_demo(args.db, args.key_file)
         print("Demo accounts (fictional, shown once):")

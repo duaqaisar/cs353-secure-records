@@ -1,5 +1,9 @@
 # CS-353 Secure University Records and Incident Response System
 
+[![CI](https://github.com/duaqaisar/cs353-secure-records/actions/workflows/ci.yml/badge.svg)](https://github.com/duaqaisar/cs353-secure-records/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Lint: flake8](https://img.shields.io/badge/lint-flake8-brightgreen)](.flake8)
+
 Group project for the CS-353 Information Security Lab (Open-ended CCP, 20 marks).
 
 The system has two parts:
@@ -19,6 +23,8 @@ All data is fictional. No real credentials, keys or university systems are used.
 > have working portal code, but you still need to record the output yourself.
 
 ## Quick start
+
+Requires Python 3.11 or newer.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
@@ -49,6 +55,17 @@ python -m engine.run_analysis --data portal_run --out out/portal
 
 `portal_demo.db`, `portal_demo.key` and `audit_events.csv` are git-ignored. Never commit keys.
 
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+flake8 .              # lint (settings in .flake8)
+black --check .       # formatting (settings in pyproject.toml)
+python -m unittest -v # tests
+```
+
+The same three checks run on every push and pull request in `.github/workflows/ci.yml`, for Python 3.11, 3.12 and 3.13.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -65,6 +82,8 @@ python -m engine.run_analysis --data portal_run --out out/portal
 | `out/normal/`, `out/altered/` | Results produced by the engine for the two datasets. |
 | `tests/` | 45 unit tests for the engine and the portal. |
 | `docs/LAB_CHECKLIST.md` | What to run and record on your own VM. |
+| `.github/workflows/ci.yml` | CI: flake8, black, unit tests and engine reproduction. |
+| `.flake8`, `pyproject.toml`, `requirements-dev.txt` | Lint, format and dev dependency settings. |
 
 ## Design decisions (justify these in the report)
 

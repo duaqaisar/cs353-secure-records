@@ -3,6 +3,7 @@
 A verifier must report a mismatch instead of silently accepting a changed file.
 Signing the manifest (Lab 05) is handled in portal/crypto_tools.py.
 """
+
 from __future__ import annotations
 
 import csv
@@ -38,11 +39,18 @@ def verify_manifest(root: Path, manifest_csv: Path) -> list[dict]:
         for row in csv.DictReader(handle):
             target = root / row["path"]
             if not target.is_file():
-                results.append({"path": row["path"], "status": "missing",
-                                "expected": row["sha256"], "actual": ""})
+                results.append(
+                    {
+                        "path": row["path"],
+                        "status": "missing",
+                        "expected": row["sha256"],
+                        "actual": "",
+                    }
+                )
                 continue
             actual = sha256_file(target)
             status = "ok" if actual == row["sha256"] else "mismatch"
-            results.append({"path": row["path"], "status": status,
-                            "expected": row["sha256"], "actual": actual})
+            results.append(
+                {"path": row["path"], "status": status, "expected": row["sha256"], "actual": actual}
+            )
     return results

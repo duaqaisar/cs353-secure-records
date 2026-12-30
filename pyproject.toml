@@ -1,0 +1,10 @@
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[project]
+name = "cs353-secure-records"
+version = "1.0.0"
+description = "Secure university records portal and evidence-analysis engine (CS-353 CCP)"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=42.0"]

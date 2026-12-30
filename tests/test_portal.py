@@ -1,7 +1,7 @@
 """Tests for the records portal and crypto helpers. Run:  python -m unittest -v"""
+
 from __future__ import annotations
 
-import csv
 import os
 import tempfile
 import unittest
@@ -30,10 +30,22 @@ class PortalTestCase(unittest.TestCase):
         app.create_user(self.conn, "student2", "student-pass-456", "student")
         self.conn.execute(
             "INSERT INTO records (owner, full_name, programme, contact_enc) VALUES (?, ?, ?, ?)",
-            ("student1", "Ayesha Khan", "BS CS", app.encrypt_contact("secret-contact-1@example.invalid")))
+            (
+                "student1",
+                "Ayesha Khan",
+                "BS CS",
+                app.encrypt_contact("secret-contact-1@example.invalid"),
+            ),
+        )
         self.conn.execute(
             "INSERT INTO records (owner, full_name, programme, contact_enc) VALUES (?, ?, ?, ?)",
-            ("student2", "Bilal Ahmed", "BS SE", app.encrypt_contact("secret-contact-2@example.invalid")))
+            (
+                "student2",
+                "Bilal Ahmed",
+                "BS SE",
+                app.encrypt_contact("secret-contact-2@example.invalid"),
+            ),
+        )
         self.conn.commit()
 
     def tearDown(self):
@@ -62,7 +74,8 @@ class AuthenticationTests(PortalTestCase):
     def test_bad_login_returns_none_and_is_audited(self):
         self.assertIsNone(app.login(self.conn, "staff1", "wrong"))
         row = self.conn.execute(
-            "SELECT outcome FROM audit_log WHERE event_type='login' ORDER BY id DESC LIMIT 1").fetchone()
+            "SELECT outcome FROM audit_log WHERE event_type='login' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
         self.assertEqual(row["outcome"], "failure")
 
 
@@ -77,7 +90,9 @@ class AuthorisationTests(PortalTestCase):
         with self.assertRaises(app.AccessDenied):
             app.get_record(self.conn, "student1", 2)
         row = self.conn.execute(
-            "SELECT outcome, resource FROM audit_log WHERE event_type='authz' ORDER BY id DESC LIMIT 1").fetchone()
+            "SELECT outcome, resource FROM audit_log "
+            "WHERE event_type='authz' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
         self.assertEqual((row["outcome"], row["resource"]), ("deny", "read_record:2"))
 
     def test_staff_reads_any_record_but_student_cannot_update(self):
@@ -111,8 +126,10 @@ class InjectionAndOutputTests(PortalTestCase):
         self.assertEqual(len(app.search_records(self.conn, "staff1", "Ayesha")), 1)
 
     def test_markup_is_escaped_on_output(self):
-        self.conn.execute("UPDATE records SET full_name = ? WHERE record_id = 1",
-                          ("<b>bold</b><script>x</script>",))
+        self.conn.execute(
+            "UPDATE records SET full_name = ? WHERE record_id = 1",
+            ("<b>bold</b><script>x</script>",),
+        )
         self.conn.commit()
         rendered = app.render_record_html(app.get_record(self.conn, "student1", 1))
         self.assertIn("&lt;script&gt;", rendered)
@@ -124,16 +141,17 @@ class AtRestTests(PortalTestCase):
     def test_contact_is_encrypted_in_database(self):
         raw = self.conn.execute("SELECT contact_enc FROM records WHERE record_id = 1").fetchone()[0]
         self.assertNotIn(b"secret-contact-1", bytes(raw))
-        self.assertEqual(app.get_record(self.conn, "student1", 1)["contact"],
-                         "secret-contact-1@example.invalid")
+        self.assertEqual(
+            app.get_record(self.conn, "student1", 1)["contact"], "secret-contact-1@example.invalid"
+        )
 
 
 class AuditExportTests(PortalTestCase):
     def test_export_is_readable_by_engine_ingest(self):
-        app.login(self.conn, "student1", "wrong")            # failure
+        app.login(self.conn, "student1", "wrong")  # failure
         app.login(self.conn, "student1", "student-pass-123")  # success
         with self.assertRaises(app.AccessDenied):
-            app.get_record(self.conn, "student1", 2)          # deny -> failure
+            app.get_record(self.conn, "student1", 2)  # deny -> failure
         out = Path(self.tmp.name) / "audit.csv"
         n = app.export_audit_csv(self.conn, out)
         self.assertGreaterEqual(n, 3)

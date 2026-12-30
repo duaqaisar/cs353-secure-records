@@ -1,4 +1,5 @@
 """Tests for the analysis engine. Run from the project root:  python -m unittest -v"""
+
 from __future__ import annotations
 
 import csv
@@ -35,7 +36,9 @@ class DataQualityTests(unittest.TestCase):
         kinds = [(i.file, i.kind, i.action) for i in self.issues]
         self.assertIn(("events.csv", "missing_field", "rejected"), kinds)
         self.assertIn(("events.csv", "bad_timestamp", "rejected"), kinds)
-        self.assertIn(("events.csv", "invalid_value", "rejected"), kinds)  # bad outcome and bad severity
+        self.assertIn(
+            ("events.csv", "invalid_value", "rejected"), kinds
+        )  # bad outcome and bad severity
         self.assertEqual(sum(1 for i in self.issues if i.kind == "invalid_value"), 2)
 
     def test_duplicate_event_id_is_dropped_keeping_first(self):
@@ -78,7 +81,9 @@ class RiskInputTests(unittest.TestCase):
         d = Path(tmp.name)
         (d / "risks.csv").write_text(
             "risk_id,asset_id,finding,likelihood,impact,evidence\n"
-            f"RX,A1,test finding,{likelihood},{impact},{evidence}\n", encoding="utf-8")
+            f"RX,A1,test finding,{likelihood},{impact},{evidence}\n",
+            encoding="utf-8",
+        )
         return ingest.load_dataset(d)
 
     def test_score_is_likelihood_times_impact(self):
@@ -99,8 +104,16 @@ class CorrelationTests(unittest.TestCase):
     def _login(self, n, minute_offset_seconds, outcome="failure", account="u1"):
         base = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)
         from datetime import timedelta
-        return {"event_id": f"X{n}", "timestamp_utc": base + timedelta(seconds=minute_offset_seconds),
-                "type": "login", "outcome": outcome, "account": account, "source": "h", "resource": ""}
+
+        return {
+            "event_id": f"X{n}",
+            "timestamp_utc": base + timedelta(seconds=minute_offset_seconds),
+            "type": "login",
+            "outcome": outcome,
+            "account": account,
+            "source": "h",
+            "resource": "",
+        }
 
     def test_ten_failures_in_one_minute_give_one_alert(self):
         events = [self._login(i, i * 6) for i in range(10)]
@@ -186,7 +199,9 @@ class OptimiserTests(unittest.TestCase):
         self.assertEqual(res["selected"], ["C01", "C02", "C03", "C04", "C06", "C08"])
         self.assertEqual(res["residual_total_risk"], 8)
         self.assertLessEqual(res["cost"], 10)
-        self.assertIsNone(optimizer.feasibility([c for c in controls if c.control_id in res["selected"]], 10))
+        self.assertIsNone(
+            optimizer.feasibility([c for c in controls if c.control_id in res["selected"]], 10)
+        )
 
     def test_dependency_and_conflict_enforced_in_search(self):
         ds = ingest.load_dataset(NORMAL)
@@ -215,8 +230,9 @@ class OptimiserTests(unittest.TestCase):
             self.assertLessEqual(best, comp["baseline_benefit_per_credit"]["residual_total_risk"])
 
     def test_control_with_benefit_above_risk_is_rejected(self):
-        rows = [{"control_id": "CX", "cost": 1, "benefits": "R1=7",
-                 "dependencies": [], "conflicts": []}]
+        rows = [
+            {"control_id": "CX", "cost": 1, "benefits": "R1=7", "dependencies": [], "conflicts": []}
+        ]
         controls, rejected = optimizer.build_problem(rows, {"R1": 6})
         self.assertEqual(controls, [])
         self.assertIn("CX", [c for c, _ in rejected])

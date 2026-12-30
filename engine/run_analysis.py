@@ -6,6 +6,7 @@ Usage (from the project root):
 
 Every output file is derived from the inputs in one run, so it can be regenerated.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -60,10 +61,17 @@ def evaluate_alerts(alerts: list[correlate.Alert], truth_ids: set[str] | None) -
 def rank_risks(risks: list[dict]) -> list[dict]:
     ranked = sorted(risks, key=lambda r: (-r["score"], r["risk_id"]))
     return [
-        {"rank": i, "risk_id": r["risk_id"], "asset_id": r["asset_id"], "finding": r["finding"],
-         "likelihood": r["likelihood"], "impact": r["impact"], "score": r["score"],
-         "basis": "simulated" if r["evidence"].startswith("SIMULATED:") else "measured",
-         "evidence": r["evidence"]}
+        {
+            "rank": i,
+            "risk_id": r["risk_id"],
+            "asset_id": r["asset_id"],
+            "finding": r["finding"],
+            "likelihood": r["likelihood"],
+            "impact": r["impact"],
+            "score": r["score"],
+            "basis": "simulated" if r["evidence"].startswith("SIMULATED:") else "measured",
+            "evidence": r["evidence"],
+        }
         for i, r in enumerate(ranked, start=1)
     ]
 
@@ -76,7 +84,9 @@ def run(data_dir: Path, out_dir: Path, budgets: list[int]) -> dict:
     truth_ids = None
     if truth_path.is_file():
         with truth_path.open(newline="", encoding="utf-8") as handle:
-            truth_ids = {r["event_id"] for r in csv.DictReader(handle) if r.get("label") == "attack"}
+            truth_ids = {
+                r["event_id"] for r in csv.DictReader(handle) if r.get("label") == "attack"
+            }
 
     # Evidence integrity first: a changed file must be reported, not accepted.
     evidence = verify_evidence(data_dir)
@@ -99,8 +109,10 @@ def run(data_dir: Path, out_dir: Path, budgets: list[int]) -> dict:
 
     results = {
         "inputs": {
-            "events_loaded": len(ds.events), "checks_loaded": len(ds.checks),
-            "risks_loaded": len(risks), "controls_loaded": len(controls),
+            "events_loaded": len(ds.events),
+            "checks_loaded": len(ds.checks),
+            "risks_loaded": len(risks),
+            "controls_loaded": len(controls),
             "assets_loaded": len(ds.assets),
         },
         "data_quality_issues": len(ds.issues),
@@ -113,28 +125,45 @@ def run(data_dir: Path, out_dir: Path, budgets: list[int]) -> dict:
     }
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    _write_csv(out_dir / "data_quality.csv",
-               [{"file": i.file, "line": i.line, "kind": i.kind, "detail": i.detail, "action": i.action}
-                for i in ds.issues],
-               ["file", "line", "kind", "detail", "action"])
+    _write_csv(
+        out_dir / "data_quality.csv",
+        [
+            {"file": i.file, "line": i.line, "kind": i.kind, "detail": i.detail, "action": i.action}
+            for i in ds.issues
+        ],
+        ["file", "line", "kind", "detail", "action"],
+    )
     _write_csv(out_dir / "alerts.csv", [a.as_row() for a in alerts])
     _write_csv(out_dir / "timeline.csv", timeline)
     _write_csv(out_dir / "checks_with_evidence_status.csv", checks_out)
     _write_csv(out_dir / "risks_ranked.csv", results["ranked_risks"])
-    _write_csv(out_dir / "evidence_verification.csv", evidence,
-               ["path", "status", "expected", "actual"])
+    _write_csv(
+        out_dir / "evidence_verification.csv", evidence, ["path", "status", "expected", "actual"]
+    )
     opt_rows = []
     for b, comp in comparisons.items():
         for name, res in comp.items():
-            opt_rows.append({"budget": b, "method": res["method"], "selected": ";".join(res["selected"]),
-                             "cost": res["cost"], "original_total_risk": res["original_total_risk"],
-                             "residual_total_risk": res["residual_total_risk"],
-                             "reduction": res["reduction"], "candidates_enumerated": res["candidates_enumerated"],
-                             "feasible_candidates": res["feasible_candidates"] if res["feasible_candidates"] is not None else "",
-                             "runtime_ms": res["runtime_ms"]})
+            opt_rows.append(
+                {
+                    "budget": b,
+                    "method": res["method"],
+                    "selected": ";".join(res["selected"]),
+                    "cost": res["cost"],
+                    "original_total_risk": res["original_total_risk"],
+                    "residual_total_risk": res["residual_total_risk"],
+                    "reduction": res["reduction"],
+                    "candidates_enumerated": res["candidates_enumerated"],
+                    "feasible_candidates": (
+                        res["feasible_candidates"] if res["feasible_candidates"] is not None else ""
+                    ),
+                    "runtime_ms": res["runtime_ms"],
+                }
+            )
     _write_csv(out_dir / "optimisation.csv", opt_rows)
 
-    (out_dir / "results.json").write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
+    (out_dir / "results.json").write_text(
+        json.dumps(results, indent=2, default=str), encoding="utf-8"
+    )
     (out_dir / "report.html").write_text(render_html(results, timeline), encoding="utf-8")
     return results
 
@@ -151,36 +180,110 @@ def render_html(results: dict, timeline: list[dict]) -> str:
     parts = [
         "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>",
         "<title>CS-353 evidence analysis report</title>",
-        "<style>body{font-family:Arial,sans-serif;margin:2em}table{border-collapse:collapse;margin-bottom:1.5em}"
-        "td,th{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top}th{background:#eee}</style>",
+        "<style>body{font-family:Arial,sans-serif;margin:2em}"
+        "table{border-collapse:collapse;margin-bottom:1.5em}"
+        "td,th{border:1px solid #999;padding:4px 8px;text-align:left;vertical-align:top}"
+        "th{background:#eee}</style>",
         "</head><body>",
         "<h1>Evidence analysis report</h1>",
         f"<p>Data-quality issues recorded: {e(str(results['data_quality_issues']))}</p>",
         "<h2>Evidence verification</h2>",
-        table(["Path", "Status"], [(r["path"], r["status"]) for r in results["evidence_verification"]]) or "<p>No baseline manifest.</p>",
+        table(
+            ["Path", "Status"], [(r["path"], r["status"]) for r in results["evidence_verification"]]
+        )
+        or "<p>No baseline manifest.</p>",
         "<h2>Alerts</h2>",
-        table(["ID", "Rule", "Start (UTC)", "Subject", "Events", "Observed", "Confidence", "Status"],
-              [(a["alert_id"], a["rule"], a["start_utc"], a["subject"], a["event_ids"], a["observed"],
-                a["confidence"], a["status"]) for a in results["alerts"]]) or "<p>No alerts.</p>",
+        table(
+            ["ID", "Rule", "Start (UTC)", "Subject", "Events", "Observed", "Confidence", "Status"],
+            [
+                (
+                    a["alert_id"],
+                    a["rule"],
+                    a["start_utc"],
+                    a["subject"],
+                    a["event_ids"],
+                    a["observed"],
+                    a["confidence"],
+                    a["status"],
+                )
+                for a in results["alerts"]
+            ],
+        )
+        or "<p>No alerts.</p>",
         "<h2>Alert evaluation</h2>",
         f"<pre>{e(json.dumps(results['alert_evaluation'], indent=2))}</pre>",
         "<h2>Incident timeline</h2>",
-        table(["Time (UTC)", "Type", "ID", "Description", "Linked IDs", "Confidence"],
-              [(t["time_utc"], t["entry_type"], t["id"], t["description"], t["linked_ids"], t["confidence"]) for t in timeline]),
+        table(
+            ["Time (UTC)", "Type", "ID", "Description", "Linked IDs", "Confidence"],
+            [
+                (
+                    t["time_utc"],
+                    t["entry_type"],
+                    t["id"],
+                    t["description"],
+                    t["linked_ids"],
+                    t["confidence"],
+                )
+                for t in timeline
+            ],
+        ),
         "<h2>Ranked risks (R = L x I)</h2>",
-        table(["Rank", "Risk", "Asset", "Finding", "L", "I", "R", "Basis"],
-              [(r["rank"], r["risk_id"], r["asset_id"], r["finding"], r["likelihood"], r["impact"], r["score"], r["basis"])
-               for r in results["ranked_risks"]]),
+        table(
+            ["Rank", "Risk", "Asset", "Finding", "L", "I", "R", "Basis"],
+            [
+                (
+                    r["rank"],
+                    r["risk_id"],
+                    r["asset_id"],
+                    r["finding"],
+                    r["likelihood"],
+                    r["impact"],
+                    r["score"],
+                    r["basis"],
+                )
+                for r in results["ranked_risks"]
+            ],
+        ),
         "<h2>Optimisation</h2>",
     ]
     for budget, comp in results["optimisation"].items():
-        rows = [(m, ";".join(v["selected"]), v["cost"], v["original_total_risk"], v["residual_total_risk"],
-                 v["reduction"], v["candidates_enumerated"], v["runtime_ms"]) for m, v in comp.items()]
+        rows = [
+            (
+                m,
+                ";".join(v["selected"]),
+                v["cost"],
+                v["original_total_risk"],
+                v["residual_total_risk"],
+                v["reduction"],
+                v["candidates_enumerated"],
+                v["runtime_ms"],
+            )
+            for m, v in comp.items()
+        ]
         parts.append(f"<h3>Budget B = {e(budget)}</h3>")
-        parts.append(table(["Method", "Selected", "Cost", "Original R", "Residual R", "Reduction", "Subsets", "ms"], rows))
+        parts.append(
+            table(
+                [
+                    "Method",
+                    "Selected",
+                    "Cost",
+                    "Original R",
+                    "Residual R",
+                    "Reduction",
+                    "Subsets",
+                    "ms",
+                ],
+                rows,
+            )
+        )
     if results["rejected_controls"]:
         parts.append("<h2>Rejected controls</h2>")
-        parts.append(table(["Control", "Reason"], [(r["control_id"], r["reason"]) for r in results["rejected_controls"]]))
+        parts.append(
+            table(
+                ["Control", "Reason"],
+                [(r["control_id"], r["reason"]) for r in results["rejected_controls"]],
+            )
+        )
     parts.append("</body></html>")
     return "\n".join(parts)
 
