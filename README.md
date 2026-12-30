@@ -4,7 +4,6 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Lint: flake8](https://img.shields.io/badge/lint-flake8-brightgreen)](.flake8)
 
-Group project for the CS-353 Information Security Lab (Open-ended CCP, 20 marks).
 
 The system has two parts:
 
