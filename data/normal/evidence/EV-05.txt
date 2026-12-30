@@ -1,3 +1,6 @@
-PLACEHOLDER EVIDENCE EV-05 (synthetic).
-Linked check: CHK-05 on asset A1, outcome pass.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+16712140c642ede3fc719c1b82d2a5f98d4d5ee0be7c6c76a2e4bb156148ef71  keys/sign.pub
+total 16
+-rw-r--r-- 1 dua_qaisar dua_qaisar  44 Dec 31 02:44 backup.key
+-rw-r--r-- 1 dua_qaisar dua_qaisar  44 Dec 31 02:08 portal_demo.key
+-rw-r--r-- 1 dua_qaisar dua_qaisar 119 Dec 31 02:44 sign.pem
+-rw-r--r-- 1 dua_qaisar dua_qaisar 113 Dec 31 02:44 sign.pub

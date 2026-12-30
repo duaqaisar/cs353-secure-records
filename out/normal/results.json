@@ -7,7 +7,7 @@
     "assets_loaded": 3
   },
   "data_quality_issues": 8,
-  "manifest_signature": "not_checked",
+  "manifest_signature": "valid",
   "measured_improvements": [
     {
       "control_id": "C02",
@@ -77,74 +77,74 @@
     {
       "path": "EV-01.txt",
       "status": "ok",
-      "expected": "3a3234df7f645a28fd78ef1a4f1c06ac7a0a2e7ee20453f66fa3ed24827226c5",
-      "actual": "3a3234df7f645a28fd78ef1a4f1c06ac7a0a2e7ee20453f66fa3ed24827226c5"
+      "expected": "14b107907029adbf7e3ddf6b09d2aeb8d20318a075349a270ee5e7517be65ea7",
+      "actual": "14b107907029adbf7e3ddf6b09d2aeb8d20318a075349a270ee5e7517be65ea7"
     },
     {
       "path": "EV-02.txt",
       "status": "ok",
-      "expected": "ef7ce55ba508a68b65d686ea6cdedac79a2734b48d3e94051b08c2c7872c33ba",
-      "actual": "ef7ce55ba508a68b65d686ea6cdedac79a2734b48d3e94051b08c2c7872c33ba"
+      "expected": "a1e1460fc39f77b833fbed2d3cff2fa174c7438f849133580a228c0774926ebf",
+      "actual": "a1e1460fc39f77b833fbed2d3cff2fa174c7438f849133580a228c0774926ebf"
     },
     {
       "path": "EV-03.txt",
       "status": "ok",
-      "expected": "93eb9ba268ddc32fd128fa8c3c9ac1c25abc0fd49fe883e7ecc7034f55d45590",
-      "actual": "93eb9ba268ddc32fd128fa8c3c9ac1c25abc0fd49fe883e7ecc7034f55d45590"
+      "expected": "0adb829d1c2e7b2f5f177081773a5df99bc57d3288379cbbfc21eeff6dfa4a74",
+      "actual": "0adb829d1c2e7b2f5f177081773a5df99bc57d3288379cbbfc21eeff6dfa4a74"
     },
     {
       "path": "EV-04.txt",
       "status": "ok",
-      "expected": "5df3a45e80bd835a2da9e4715af9764afecd9b8ef4e45198ccebeda96b6dd9a8",
-      "actual": "5df3a45e80bd835a2da9e4715af9764afecd9b8ef4e45198ccebeda96b6dd9a8"
+      "expected": "e24bd0258cc3dd74abeb77809c0dae6680fc6af6b84a2406bca4e0136057cec2",
+      "actual": "e24bd0258cc3dd74abeb77809c0dae6680fc6af6b84a2406bca4e0136057cec2"
     },
     {
       "path": "EV-05.txt",
       "status": "ok",
-      "expected": "c4b8d8ed3d2172b36a3a25ff2e1a7190d675525cb4fb75b971121382c54eb4aa",
-      "actual": "c4b8d8ed3d2172b36a3a25ff2e1a7190d675525cb4fb75b971121382c54eb4aa"
+      "expected": "a4a65055a7b703dac63932c99658f123d2d16a89b4b34058dd7c4a0c4b284245",
+      "actual": "a4a65055a7b703dac63932c99658f123d2d16a89b4b34058dd7c4a0c4b284245"
     },
     {
       "path": "EV-06.txt",
       "status": "ok",
-      "expected": "96c0716801595c8e4d735ae25e1eadf408402af21f2e33ccf09073cbe37130aa",
-      "actual": "96c0716801595c8e4d735ae25e1eadf408402af21f2e33ccf09073cbe37130aa"
+      "expected": "ff03a7715469cbcf7296b3a88492b83c4fc0b9b10445f8af9ceb4fe8af1bc71e",
+      "actual": "ff03a7715469cbcf7296b3a88492b83c4fc0b9b10445f8af9ceb4fe8af1bc71e"
     },
     {
       "path": "EV-07.txt",
       "status": "ok",
-      "expected": "c53c04bec475db920a8e63bd581472e6f9a26c9817aab91ab84d9be2f656b7b7",
-      "actual": "c53c04bec475db920a8e63bd581472e6f9a26c9817aab91ab84d9be2f656b7b7"
+      "expected": "84318640acc9c9bc4efc7ef9a371441b874a9193279c8344550ad8a6c6b9a687",
+      "actual": "84318640acc9c9bc4efc7ef9a371441b874a9193279c8344550ad8a6c6b9a687"
     },
     {
       "path": "EV-08.txt",
       "status": "ok",
-      "expected": "f8f8091d47cc497475c99947f0799f66739f39db99c90d125c4e81a0448f4f89",
-      "actual": "f8f8091d47cc497475c99947f0799f66739f39db99c90d125c4e81a0448f4f89"
+      "expected": "fe4e5a3288e12dae9176030c5ae64a42a079b0a14f6a059b6eac068e68d5b514",
+      "actual": "fe4e5a3288e12dae9176030c5ae64a42a079b0a14f6a059b6eac068e68d5b514"
     },
     {
       "path": "EV-09.txt",
       "status": "ok",
-      "expected": "76307b649642e73888e13133631a7ed58db7ae4dd6b82118dbd59f51b5d45d56",
-      "actual": "76307b649642e73888e13133631a7ed58db7ae4dd6b82118dbd59f51b5d45d56"
+      "expected": "7228c8c254053d2b479de4c8ebe78eeff80e2bd96873642aed4b4b7c6495eb88",
+      "actual": "7228c8c254053d2b479de4c8ebe78eeff80e2bd96873642aed4b4b7c6495eb88"
     },
     {
       "path": "EV-10.txt",
       "status": "ok",
-      "expected": "0dfaaa1f688a6408099b3f08a7496d0df9cd2559d1ced01c47374c3f85fc0319",
-      "actual": "0dfaaa1f688a6408099b3f08a7496d0df9cd2559d1ced01c47374c3f85fc0319"
+      "expected": "4ccb8ce350cca54abf4f9c695a638dcbcd109c0a23789b13e4db3c13632c0f2c",
+      "actual": "4ccb8ce350cca54abf4f9c695a638dcbcd109c0a23789b13e4db3c13632c0f2c"
     },
     {
       "path": "EV-11.txt",
       "status": "ok",
-      "expected": "2256cc3dd3c0a72d9ffbafc1799490fde1f3cb54c1dfefd0ef99af4e6cd9a20f",
-      "actual": "2256cc3dd3c0a72d9ffbafc1799490fde1f3cb54c1dfefd0ef99af4e6cd9a20f"
+      "expected": "48339ff9443765467892ab72453d0cbfc132dde524738e4795ed378512506d7d",
+      "actual": "48339ff9443765467892ab72453d0cbfc132dde524738e4795ed378512506d7d"
     },
     {
       "path": "EV-12.txt",
       "status": "ok",
-      "expected": "3652e378bfb004ea2b14ef9389506f220eb83b6fbd1c02f741f8f2ad5c72e8af",
-      "actual": "3652e378bfb004ea2b14ef9389506f220eb83b6fbd1c02f741f8f2ad5c72e8af"
+      "expected": "f6f6eeb0279b8044255a6b92d55a4abba4c7da53a73a8429becc0d0b09aa11b1",
+      "actual": "f6f6eeb0279b8044255a6b92d55a4abba4c7da53a73a8429becc0d0b09aa11b1"
     }
   ],
   "alerts": [],
@@ -159,7 +159,7 @@
       "rank": 1,
       "risk_id": "R1",
       "asset_id": "A2",
-      "finding": "Port 8000 listens on all interfaces",
+      "finding": "Port 8081 listens on all interfaces (nmap before scan)",
       "likelihood": 4,
       "impact": 4,
       "score": 16,
@@ -240,7 +240,7 @@
         "reduction": 47,
         "candidates_enumerated": 512,
         "feasible_candidates": 104,
-        "runtime_ms": 0.542,
+        "runtime_ms": 0.514,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -265,7 +265,7 @@
         "reduction": 39,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.008,
+        "runtime_ms": 0.009,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -290,7 +290,7 @@
         "reduction": 47,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.008,
+        "runtime_ms": 0.009,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -319,7 +319,7 @@
         "reduction": 59,
         "candidates_enumerated": 512,
         "feasible_candidates": 236,
-        "runtime_ms": 1.086,
+        "runtime_ms": 1.08,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -346,7 +346,7 @@
         "reduction": 57,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.011,
+        "runtime_ms": 0.01,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -373,7 +373,7 @@
         "reduction": 57,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.009,
+        "runtime_ms": 0.01,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,

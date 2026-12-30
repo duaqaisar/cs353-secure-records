@@ -1,5 +1,5 @@
 rank,risk_id,asset_id,finding,likelihood,impact,score,basis,evidence
-1,R1,A2,Port 8000 listens on all interfaces,4,4,16,measured,EV-06
+1,R1,A2,Port 8081 listens on all interfaces (nmap before scan),4,4,16,measured,EV-06
 2,R2,A2,SQL-like input bypasses search filter,3,5,15,measured,EV-09
 3,R3,A2,Unescaped HTML output (stored XSS risk),3,4,12,measured,EV-10
 4,R5,A2,Password guessing against staff accounts,3,4,12,simulated,SIMULATED: 40 attempts/min from one host (lab simulation)

@@ -10,3 +10,6 @@ audit_events.csv
 __pycache__/
 *.pyc
 .venv/
+out/*.db
+captures/
+evidence/

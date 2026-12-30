@@ -1,3 +1,2 @@
-PLACEHOLDER EVIDENCE EV-04 (synthetic).
-Linked check: CHK-04 on asset A3, outcome pass.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+4204ce9c6b473c80df4d87c88b37451d9c277ca6bd8245906b4c0fa1f3108204  portal_demo.db
+4204ce9c6b473c80df4d87c88b37451d9c277ca6bd8245906b4c0fa1f3108204  out/lab04_restored.db

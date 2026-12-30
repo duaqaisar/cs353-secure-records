@@ -1,3 +1,4 @@
-PLACEHOLDER EVIDENCE EV-09 (synthetic).
-Linked check: CHK-09 on asset A2, outcome fail.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+C02 normal name                      before=['Ayesha Khan']                          after=['Ayesha Khan']
+C02 unbalanced quote (malformed)     before=ERROR: OperationalError                  after=[]
+C02 boolean tautology (SQL-shaped)   before=['Ayesha Khan', 'Bilal Ahmed', 'Sara Malik'] after=[]
+C02 LIKE wildcard                    before=['Ayesha Khan', 'Bilal Ahmed', 'Sara Malik'] after=[]

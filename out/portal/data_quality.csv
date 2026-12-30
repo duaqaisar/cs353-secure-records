@@ -1,0 +1,2 @@
+file,line,kind,detail,action
+checks.csv,13,timezone_assumed,no offset; treated as UTC,kept_with_warning

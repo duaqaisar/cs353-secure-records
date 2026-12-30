@@ -61,7 +61,7 @@ CHECKS = [  # check_id, asset, outcome, timestamp, evidence_id
 ]
 
 RISKS = [  # risk_id, asset, finding, L, I, evidence
-    ["R1", "A2", "Port 8000 listens on all interfaces", "4", "4", "EV-06"],
+    ["R1", "A2", "Port 8081 listens on all interfaces (nmap before scan)", "4", "4", "EV-06"],
     ["R2", "A2", "SQL-like input bypasses search filter", "3", "5", "EV-09"],
     ["R3", "A2", "Unescaped HTML output (stored XSS risk)", "3", "4", "EV-10"],
     ["R4", "A1", "No defined log retention; evidence may be lost", "2", "3", "EV-12"],

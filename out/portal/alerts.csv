@@ -1,0 +1,2 @@
+alert_id,rule,start_utc,end_utc,subject,event_ids,observed,confidence,status
+ALR-001,failed_login_burst,2026-12-30T21:26:09Z,2026-12-30T21:34:03Z,student.ayesha,A000006;A000007;A000009;A000010;A000011,5 failed logins for student.ayesha within 10 min,medium,unconfirmed
