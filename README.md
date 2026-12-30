@@ -16,10 +16,6 @@ The system has two parts:
 
 All data is fictional. No real credentials, keys or university systems are used.
 
-> **Status:** the code and tests are complete. The evidence in `data/*/evidence/` is **placeholder text**.
-> Your group must produce the real VM evidence listed in [`docs/LAB_CHECKLIST.md`](docs/LAB_CHECKLIST.md).
-> Labs 02, 06, 07, 08 and 09 need your own VM and cannot be completed by code alone. Labs 10 and 11
-> have working portal code, but you still need to record the output yourself.
 
 ## Quick start
 
