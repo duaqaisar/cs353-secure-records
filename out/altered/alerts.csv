@@ -1,0 +1,4 @@
+alert_id,rule,start_utc,end_utc,subject,event_ids,observed,confidence,status
+ALR-001,failed_login_burst,2026-12-30T14:00:00Z,2026-12-30T14:04:00Z,carol.admin,E0030;E0032;E0033;E0034;E0035;E0036;E0037,7 failed logins for carol.admin within 10 min,medium,unconfirmed
+ALR-002,unexpected_service,2026-12-30T14:05:00Z,2026-12-30T14:05:00Z,telnetd,E0039,service telnetd started on web01 and is not allowlisted,high,unconfirmed
+ALR-003,protected_file_change,2026-12-30T14:10:00Z,2026-12-30T14:10:00Z,/srv/records/students.db,E0041,non-admin account guest changed /srv/records/students.db,high,unconfirmed

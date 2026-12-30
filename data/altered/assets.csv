@@ -1,0 +1,4 @@
+asset_id,owner,confidentiality,integrity,availability
+A1,registrar,H,H,M
+A2,it_services,M,H,H
+A3,it_services,H,H,M

@@ -1,0 +1,3 @@
+PLACEHOLDER EVIDENCE EV-06 (synthetic).
+Linked check: CHK-06 on asset A2, outcome fail.
+Replace this file with the real command output, screenshot or capture from your lab VM.

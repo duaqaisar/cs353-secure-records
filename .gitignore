@@ -1,0 +1,12 @@
+# Never commit keys, real credentials or live databases.
+*.key
+*.pem
+*.pub
+*.sig
+*.enc
+portal_demo.db
+portal*.db
+audit_events.csv
+__pycache__/
+*.pyc
+.venv/

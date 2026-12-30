@@ -1,0 +1,16 @@
+time_utc,entry_type,id,description,linked_ids,confidence
+2026-12-30T08:30:00Z,check,CHK-01,pass on A1,EV-01,measured
+2026-12-30T08:35:00Z,check,CHK-02,pass on A1,EV-02,measured
+2026-12-30T08:40:00Z,check,CHK-03,pass on A3,EV-03,measured
+2026-12-30T08:50:00Z,check,CHK-04,pass on A3,EV-04,measured
+2026-12-30T09:00:00Z,check,CHK-05,pass on A1,EV-05,measured
+2026-12-30T09:10:00Z,check,CHK-06,fail on A2,EV-06,measured
+2026-12-30T09:20:00Z,check,CHK-07,pass on A2,EV-07,measured
+2026-12-30T09:30:00Z,check,CHK-08,warn on A2,EV-08,measured
+2026-12-30T09:40:00Z,check,CHK-09,fail on A2,EV-09,measured
+2026-12-30T09:50:00Z,check,CHK-10,fail on A2,EV-10,measured
+2026-12-30T10:20:00Z,check,CHK-11,pass on A2,EV-11,measured
+2026-12-30T10:30:00Z,check,CHK-12,warn on A1,EV-12,measured
+2026-12-30T14:00:00Z,alert,ALR-001,7 failed logins for carol.admin within 10 min,E0030;E0032;E0033;E0034;E0035;E0036;E0037,medium
+2026-12-30T14:05:00Z,alert,ALR-002,service telnetd started on web01 and is not allowlisted,E0039,high
+2026-12-30T14:10:00Z,alert,ALR-003,non-admin account guest changed /srv/records/students.db,E0041,high

@@ -1,0 +1,3 @@
+PLACEHOLDER EVIDENCE EV-05 (synthetic).
+Linked check: CHK-05 on asset A1, outcome pass.
+Replace this file with the real command output, screenshot or capture from your lab VM.

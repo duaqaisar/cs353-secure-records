@@ -1,0 +1,3 @@
+PLACEHOLDER EVIDENCE EV-12 (synthetic).
+Linked check: CHK-12 on asset A1, outcome warn.
+Replace this file with the real command output, screenshot or capture from your lab VM.

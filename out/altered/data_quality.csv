@@ -1,0 +1,9 @@
+file,line,kind,detail,action
+checks.csv,13,timezone_assumed,no offset; treated as UTC,kept_with_warning
+events.csv,6,timezone_assumed,no offset; treated as UTC,kept_with_warning
+events.csv,118,missing_field,timestamp,rejected
+events.csv,119,bad_timestamp,'2026-13-45T10:00:00Z',rejected
+events.csv,120,invalid_value,outcome='maybe',rejected
+events.csv,121,invalid_value,severity='extreme',rejected
+events.csv,122,duplicate,event_id=E0001,dropped_duplicate
+events.csv,123,duplicate,event_id=E0001,dropped_duplicate

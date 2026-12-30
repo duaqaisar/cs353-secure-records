@@ -1,0 +1,3 @@
+PLACEHOLDER EVIDENCE EV-08 (synthetic).
+Linked check: CHK-08 on asset A2, outcome warn.
+Replace this file with the real command output, screenshot or capture from your lab VM.

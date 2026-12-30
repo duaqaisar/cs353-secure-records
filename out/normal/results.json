@@ -1,0 +1,322 @@
+{
+  "inputs": {
+    "events_loaded": 104,
+    "checks_loaded": 12,
+    "risks_loaded": 6,
+    "controls_loaded": 9,
+    "assets_loaded": 3
+  },
+  "data_quality_issues": 8,
+  "evidence_verification": [
+    {
+      "path": "EV-01.txt",
+      "status": "ok",
+      "expected": "3a3234df7f645a28fd78ef1a4f1c06ac7a0a2e7ee20453f66fa3ed24827226c5",
+      "actual": "3a3234df7f645a28fd78ef1a4f1c06ac7a0a2e7ee20453f66fa3ed24827226c5"
+    },
+    {
+      "path": "EV-02.txt",
+      "status": "ok",
+      "expected": "ef7ce55ba508a68b65d686ea6cdedac79a2734b48d3e94051b08c2c7872c33ba",
+      "actual": "ef7ce55ba508a68b65d686ea6cdedac79a2734b48d3e94051b08c2c7872c33ba"
+    },
+    {
+      "path": "EV-03.txt",
+      "status": "ok",
+      "expected": "93eb9ba268ddc32fd128fa8c3c9ac1c25abc0fd49fe883e7ecc7034f55d45590",
+      "actual": "93eb9ba268ddc32fd128fa8c3c9ac1c25abc0fd49fe883e7ecc7034f55d45590"
+    },
+    {
+      "path": "EV-04.txt",
+      "status": "ok",
+      "expected": "5df3a45e80bd835a2da9e4715af9764afecd9b8ef4e45198ccebeda96b6dd9a8",
+      "actual": "5df3a45e80bd835a2da9e4715af9764afecd9b8ef4e45198ccebeda96b6dd9a8"
+    },
+    {
+      "path": "EV-05.txt",
+      "status": "ok",
+      "expected": "c4b8d8ed3d2172b36a3a25ff2e1a7190d675525cb4fb75b971121382c54eb4aa",
+      "actual": "c4b8d8ed3d2172b36a3a25ff2e1a7190d675525cb4fb75b971121382c54eb4aa"
+    },
+    {
+      "path": "EV-06.txt",
+      "status": "ok",
+      "expected": "96c0716801595c8e4d735ae25e1eadf408402af21f2e33ccf09073cbe37130aa",
+      "actual": "96c0716801595c8e4d735ae25e1eadf408402af21f2e33ccf09073cbe37130aa"
+    },
+    {
+      "path": "EV-07.txt",
+      "status": "ok",
+      "expected": "c53c04bec475db920a8e63bd581472e6f9a26c9817aab91ab84d9be2f656b7b7",
+      "actual": "c53c04bec475db920a8e63bd581472e6f9a26c9817aab91ab84d9be2f656b7b7"
+    },
+    {
+      "path": "EV-08.txt",
+      "status": "ok",
+      "expected": "f8f8091d47cc497475c99947f0799f66739f39db99c90d125c4e81a0448f4f89",
+      "actual": "f8f8091d47cc497475c99947f0799f66739f39db99c90d125c4e81a0448f4f89"
+    },
+    {
+      "path": "EV-09.txt",
+      "status": "ok",
+      "expected": "76307b649642e73888e13133631a7ed58db7ae4dd6b82118dbd59f51b5d45d56",
+      "actual": "76307b649642e73888e13133631a7ed58db7ae4dd6b82118dbd59f51b5d45d56"
+    },
+    {
+      "path": "EV-10.txt",
+      "status": "ok",
+      "expected": "0dfaaa1f688a6408099b3f08a7496d0df9cd2559d1ced01c47374c3f85fc0319",
+      "actual": "0dfaaa1f688a6408099b3f08a7496d0df9cd2559d1ced01c47374c3f85fc0319"
+    },
+    {
+      "path": "EV-11.txt",
+      "status": "ok",
+      "expected": "2256cc3dd3c0a72d9ffbafc1799490fde1f3cb54c1dfefd0ef99af4e6cd9a20f",
+      "actual": "2256cc3dd3c0a72d9ffbafc1799490fde1f3cb54c1dfefd0ef99af4e6cd9a20f"
+    },
+    {
+      "path": "EV-12.txt",
+      "status": "ok",
+      "expected": "3652e378bfb004ea2b14ef9389506f220eb83b6fbd1c02f741f8f2ad5c72e8af",
+      "actual": "3652e378bfb004ea2b14ef9389506f220eb83b6fbd1c02f741f8f2ad5c72e8af"
+    }
+  ],
+  "alerts": [],
+  "alert_evaluation": {
+    "evaluated": true,
+    "true_detections": [],
+    "missed_event_ids": [],
+    "false_alerts": []
+  },
+  "ranked_risks": [
+    {
+      "rank": 1,
+      "risk_id": "R1",
+      "asset_id": "A2",
+      "finding": "Port 8000 listens on all interfaces",
+      "likelihood": 4,
+      "impact": 4,
+      "score": 16,
+      "basis": "measured",
+      "evidence": "EV-06"
+    },
+    {
+      "rank": 2,
+      "risk_id": "R2",
+      "asset_id": "A2",
+      "finding": "SQL-like input bypasses search filter",
+      "likelihood": 3,
+      "impact": 5,
+      "score": 15,
+      "basis": "measured",
+      "evidence": "EV-09"
+    },
+    {
+      "rank": 3,
+      "risk_id": "R3",
+      "asset_id": "A2",
+      "finding": "Unescaped HTML output (stored XSS risk)",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "basis": "measured",
+      "evidence": "EV-10"
+    },
+    {
+      "rank": 4,
+      "risk_id": "R5",
+      "asset_id": "A2",
+      "finding": "Password guessing against staff accounts",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "basis": "simulated",
+      "evidence": "SIMULATED: 40 attempts/min from one host (lab simulation)"
+    },
+    {
+      "rank": 5,
+      "risk_id": "R4",
+      "asset_id": "A1",
+      "finding": "No defined log retention; evidence may be lost",
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "basis": "measured",
+      "evidence": "EV-12"
+    },
+    {
+      "rank": 6,
+      "risk_id": "R6",
+      "asset_id": "A3",
+      "finding": "Evidence changed without detection",
+      "likelihood": 2,
+      "impact": 3,
+      "score": 6,
+      "basis": "simulated",
+      "evidence": "SIMULATED: altered file with stale manifest (see EV-06 test)"
+    }
+  ],
+  "rejected_controls": [],
+  "optimisation": {
+    "6": {
+      "optimal": {
+        "method": "exhaustive",
+        "budget": 6,
+        "selected": [
+          "C01",
+          "C02",
+          "C03",
+          "C05"
+        ],
+        "cost": 6,
+        "original_total_risk": 67,
+        "residual_total_risk": 20,
+        "reduction": 47,
+        "candidates_enumerated": 512,
+        "feasible_candidates": 104,
+        "runtime_ms": 0.48,
+        "per_risk_residual": {
+          "R1": 2,
+          "R2": 0,
+          "R3": 0,
+          "R4": 6,
+          "R5": 6,
+          "R6": 6
+        }
+      },
+      "baseline_lowest_cost": {
+        "method": "baseline_lowest_cost_first",
+        "budget": 6,
+        "selected": [
+          "C01",
+          "C02",
+          "C05",
+          "C06"
+        ],
+        "cost": 5,
+        "original_total_risk": 67,
+        "residual_total_risk": 28,
+        "reduction": 39,
+        "candidates_enumerated": 9,
+        "feasible_candidates": null,
+        "runtime_ms": 0.007,
+        "per_risk_residual": {
+          "R1": 2,
+          "R2": 0,
+          "R3": 12,
+          "R4": 2,
+          "R5": 6,
+          "R6": 6
+        }
+      },
+      "baseline_benefit_per_credit": {
+        "method": "baseline_highest_benefit_per_credit",
+        "budget": 6,
+        "selected": [
+          "C01",
+          "C02",
+          "C03",
+          "C05"
+        ],
+        "cost": 6,
+        "original_total_risk": 67,
+        "residual_total_risk": 20,
+        "reduction": 47,
+        "candidates_enumerated": 9,
+        "feasible_candidates": null,
+        "runtime_ms": 0.007,
+        "per_risk_residual": {
+          "R1": 2,
+          "R2": 0,
+          "R3": 0,
+          "R4": 6,
+          "R5": 6,
+          "R6": 6
+        }
+      }
+    },
+    "10": {
+      "optimal": {
+        "method": "exhaustive",
+        "budget": 10,
+        "selected": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C06",
+          "C08"
+        ],
+        "cost": 10,
+        "original_total_risk": 67,
+        "residual_total_risk": 8,
+        "reduction": 59,
+        "candidates_enumerated": 512,
+        "feasible_candidates": 236,
+        "runtime_ms": 1.01,
+        "per_risk_residual": {
+          "R1": 2,
+          "R2": 0,
+          "R3": 0,
+          "R4": 2,
+          "R5": 4,
+          "R6": 0
+        }
+      },
+      "baseline_lowest_cost": {
+        "method": "baseline_lowest_cost_first",
+        "budget": 10,
+        "selected": [
+          "C01",
+          "C02",
+          "C03",
+          "C05",
+          "C06",
+          "C08"
+        ],
+        "cost": 9,
+        "original_total_risk": 67,
+        "residual_total_risk": 10,
+        "reduction": 57,
+        "candidates_enumerated": 9,
+        "feasible_candidates": null,
+        "runtime_ms": 0.009,
+        "per_risk_residual": {
+          "R1": 2,
+          "R2": 0,
+          "R3": 0,
+          "R4": 2,
+          "R5": 6,
+          "R6": 0
+        }
+      },
+      "baseline_benefit_per_credit": {
+        "method": "baseline_highest_benefit_per_credit",
+        "budget": 10,
+        "selected": [
+          "C01",
+          "C02",
+          "C03",
+          "C05",
+          "C06",
+          "C08"
+        ],
+        "cost": 9,
+        "original_total_risk": 67,
+        "residual_total_risk": 10,
+        "reduction": 57,
+        "candidates_enumerated": 9,
+        "feasible_candidates": null,
+        "runtime_ms": 0.009,
+        "per_risk_residual": {
+          "R1": 2,
+          "R2": 0,
+          "R3": 0,
+          "R4": 2,
+          "R5": 6,
+          "R6": 0
+        }
+      }
+    }
+  }
+}

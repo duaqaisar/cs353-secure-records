@@ -1,0 +1,7 @@
+rank,risk_id,asset_id,finding,likelihood,impact,score,basis,evidence
+1,R1,A2,Port 8000 listens on all interfaces,4,4,16,measured,EV-06
+2,R2,A2,SQL-like input bypasses search filter,3,5,15,measured,EV-09
+3,R3,A2,Unescaped HTML output (stored XSS risk),3,4,12,measured,EV-10
+4,R5,A2,Password guessing against staff accounts,3,4,12,simulated,SIMULATED: 40 attempts/min from one host (lab simulation)
+5,R4,A1,No defined log retention; evidence may be lost,2,3,6,measured,EV-12
+6,R6,A3,Evidence changed without detection,2,3,6,simulated,SIMULATED: altered file with stale manifest (see EV-06 test)

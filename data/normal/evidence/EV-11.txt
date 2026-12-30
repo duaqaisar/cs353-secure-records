@@ -1,0 +1,3 @@
+PLACEHOLDER EVIDENCE EV-11 (synthetic).
+Linked check: CHK-11 on asset A2, outcome pass.
+Replace this file with the real command output, screenshot or capture from your lab VM.
