@@ -36,6 +36,23 @@ def verify_evidence(data_dir: Path) -> list[dict]:
     return manifest.verify_manifest(evidence_root, baseline)
 
 
+def verify_manifest_signature(
+    manifest_csv: Path, signature: Path | None, public_key: Path | None
+) -> str:
+    """Return 'valid', 'invalid', 'not_checked' (no key given) or 'missing_signature'.
+
+    The check uses the Ed25519 verifier from portal/crypto_tools.py (Lab 05). Only the public
+    key is needed here; the private key never leaves the signing machine.
+    """
+    if public_key is None:
+        return "not_checked"
+    if signature is None or not signature.is_file():
+        return "missing_signature"
+    from portal.crypto_tools import verify_signature
+
+    return "valid" if verify_signature(public_key, manifest_csv, signature) else "invalid"
+
+
 def evaluate_alerts(alerts: list[correlate.Alert], truth_ids: set[str] | None) -> dict:
     """Compare alerts with labelled ground truth (event IDs of injected attacks)."""
     if truth_ids is None:
@@ -76,7 +93,13 @@ def rank_risks(risks: list[dict]) -> list[dict]:
     ]
 
 
-def run(data_dir: Path, out_dir: Path, budgets: list[int]) -> dict:
+def run(
+    data_dir: Path,
+    out_dir: Path,
+    budgets: list[int],
+    public_key: Path | None = None,
+    manifest_sig: Path | None = None,
+) -> dict:
     ds = ingest.load_dataset(data_dir)
 
     # Ground truth: optional file listing injected attack event IDs.
@@ -92,6 +115,14 @@ def run(data_dir: Path, out_dir: Path, budgets: list[int]) -> dict:
     evidence = verify_evidence(data_dir)
     # Evidence files are named <evidence_id>.txt, so the stem is the evidence_id.
     bad_evidence = {Path(r["path"]).stem for r in evidence if r["status"] != "ok"}
+
+    # A manifest whose signature fails cannot be trusted, so none of its evidence is.
+    sig_status = verify_manifest_signature(
+        data_dir / "evidence_manifest.csv", manifest_sig, public_key
+    )
+    if sig_status in ("invalid", "missing_signature"):
+        bad_evidence |= {Path(r["path"]).stem for r in evidence}
+        bad_evidence |= {c["evidence_id"] for c in ds.checks}
     checks_out = []
     for c in ds.checks:
         ev_id = c["evidence_id"]
@@ -116,6 +147,7 @@ def run(data_dir: Path, out_dir: Path, budgets: list[int]) -> dict:
             "assets_loaded": len(ds.assets),
         },
         "data_quality_issues": len(ds.issues),
+        "manifest_signature": sig_status,
         "evidence_verification": evidence,
         "alerts": [a.as_row() for a in alerts],
         "alert_evaluation": evaluation,
@@ -188,6 +220,7 @@ def render_html(results: dict, timeline: list[dict]) -> str:
         "<h1>Evidence analysis report</h1>",
         f"<p>Data-quality issues recorded: {e(str(results['data_quality_issues']))}</p>",
         "<h2>Evidence verification</h2>",
+        f"<p>Manifest signature: {e(results['manifest_signature'])}</p>",
         table(
             ["Path", "Status"], [(r["path"], r["status"]) for r in results["evidence_verification"]]
         )
@@ -293,8 +326,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--budgets", type=int, nargs="+", default=[6, 10])
+    parser.add_argument(
+        "--public-key", type=Path, help="Ed25519 public key (PEM) to verify the manifest"
+    )
+    parser.add_argument(
+        "--manifest-sig", type=Path, help="signature file for evidence_manifest.csv"
+    )
     args = parser.parse_args(argv)
-    results = run(args.data, args.out, args.budgets)
+    results = run(args.data, args.out, args.budgets, args.public_key, args.manifest_sig)
     print(f"alerts={len(results['alerts'])} issues={results['data_quality_issues']} out={args.out}")
     return 0
 

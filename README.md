@@ -30,12 +30,21 @@ Requires Python 3.11 or newer.
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
-python -m unittest -v                          # 45 tests
+python -m unittest -v                          # 56 tests
 
 python scripts/generate_synthetic.py           # rebuild data/normal and data/altered
 python -m engine.run_analysis --data data/normal  --out out/normal  --budgets 6 10
 python -m engine.run_analysis --data data/altered --out out/altered --budgets 6 10
 ```
+
+To also check the manifest signature (Lab 05), pass your public key and the signature file:
+
+```bash
+python -m engine.run_analysis --data data/normal --out out/normal \
+    --public-key sign.pub --manifest-sig manifest.sig
+```
+
+Without these options the signature is reported as `not_checked`. With a wrong or missing signature, every evidence file is marked untrusted.
 
 Open `out/altered/report.html` in a browser for the readable report.
 
@@ -80,8 +89,10 @@ The same three checks run on every push and pull request in `.github/workflows/c
 | `scripts/generate_synthetic.py` | Deterministic synthetic data, attacks, malformed rows and tampering. |
 | `data/normal/`, `data/altered/` | Inputs. `altered` has labelled attacks and a changed evidence file. |
 | `out/normal/`, `out/altered/` | Results produced by the engine for the two datasets. |
-| `tests/` | 45 unit tests for the engine and the portal. |
+| `tests/` | 56 unit tests: engine, portal, crypto, manifest signature and before/after controls. |
 | `docs/LAB_CHECKLIST.md` | What to run and record on your own VM. |
+| `docs/ALGORITHMS.md` | Pseudocode, flowchart and complexity for every algorithm. |
+| `scripts/before_after.py` | Measured before/after retest of C02 (SQL) and C03 (XSS). |
 | `.github/workflows/ci.yml` | CI: flake8, black, unit tests and engine reproduction. |
 | `.flake8`, `pyproject.toml`, `requirements-dev.txt` | Lint, format and dev dependency settings. |
 
@@ -119,6 +130,21 @@ Baselines are lowest-cost-first and highest-benefit-per-credit.
 but it can lock out legitimate users and can be used for denial of service. Rate limiting (C05) is less
 disruptive but weaker. The two are declared as conflicts, so the optimiser chooses one.
 
+## Security boundary and tools (Lab 01)
+
+**Operating system:** Ubuntu 24.04 LTS (isolated VM or host-only network for the lab). Development was also done on Windows with WSL.
+
+**Tools:** Python 3.11 or newer, `cryptography` (Fernet, Ed25519), SQLite (standard library), flake8, black, GitHub Actions for CI, and on the VM: `ufw`, `ss`, `ip`, Wireshark (`tshark`), `sha256sum`.
+
+**Security boundary:**
+
+- The portal runs locally and has no network listener. Its data lives in one SQLite file.
+- Only the portal's own VM port and the SSH port may accept inbound traffic. Everything else is denied by UFW (control C01).
+- Secrets never enter the repository: the Fernet key file, the Ed25519 private key and the `.db` files are git-ignored.
+- The trust boundary is between the portal and the analysis engine. The engine only reads exported audit rows and signed evidence, and it does not trust either until the checks pass.
+
+**Assets:** three fictional assets are defined in `data/*/assets.csv` with owners and CIA levels (student records, the web portal, and the backup and evidence store).
+
 ## Results (from `out/`)
 
 | Dataset | Alerts | Ground truth | Notes |
@@ -146,6 +172,20 @@ Runtime is about 1–2 ms.
 
 **Estimates versus measurements.** Every benefit `b_ij` in `data/*/controls.csv` is a **hypothetical estimate**.
 Only controls you actually implement and retest should be reported as measured reductions (brief section 7.2).
+
+### Measured before/after retest (section 7.2)
+
+`python3 scripts/before_after.py` runs the unsafe and fixed versions of two controls on the same harmless inputs and writes `out/improvements_measured.csv`.
+
+| Control | Test | Before | After |
+|---|---|---|---|
+| C02 parameterised queries | tautology `' OR '1'='1` | every row returned | no rows |
+| C02 | unbalanced quote `Ayesha'` | database error | no rows, no error |
+| C02 | LIKE wildcard `%` | every row returned | no rows |
+| C03 output escaping | harmless tag `<b>bold</b>` | rendered as markup | shown as text |
+| C03 | script-shaped `<script>x</script>` | rendered as markup | shown as text |
+
+These are measured outcomes. The benefit values in `controls.csv` are still estimates, and only the two controls above are measured.
 
 ## Limitations
 

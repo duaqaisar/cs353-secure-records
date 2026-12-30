@@ -238,5 +238,51 @@ class OptimiserTests(unittest.TestCase):
         self.assertIn("CX", [c for c, _ in rejected])
 
 
+class ManifestSignatureTests(unittest.TestCase):
+    """Lab 05 integration: the engine must reject evidence under a bad manifest signature."""
+
+    def setUp(self):
+        import shutil
+
+        from portal import crypto_tools
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.data = self.root / "data"
+        shutil.copytree(NORMAL, self.data)
+        self.priv, self.pub = self.root / "sign.pem", self.root / "sign.pub"
+        crypto_tools.generate_signing_keypair(self.priv, self.pub)
+        self.sig = self.root / "manifest.sig"
+        crypto_tools.sign_file(self.priv, self.data / "evidence_manifest.csv", self.sig)
+
+    def _run(self, **kwargs):
+        from engine.run_analysis import run
+
+        return run(self.data, self.root / "out", [6, 10], **kwargs)
+
+    def test_valid_signature_accepted(self):
+        res = self._run(public_key=self.pub, manifest_sig=self.sig)
+        self.assertEqual(res["manifest_signature"], "valid")
+        self.assertEqual(res["alerts"], [])
+
+    def test_changed_manifest_rejected_and_all_evidence_untrusted(self):
+        manifest_path = self.data / "evidence_manifest.csv"
+        manifest_path.write_text(manifest_path.read_text() + "\n", encoding="utf-8")
+        res = self._run(public_key=self.pub, manifest_sig=self.sig)
+        self.assertEqual(res["manifest_signature"], "invalid")
+        with open(self.root / "out" / "checks_with_evidence_status.csv", encoding="utf-8") as h:
+            flags = {r["check_id"]: r["evidence_valid"] for r in csv.DictReader(h)}
+        self.assertTrue(all(v == "no" for v in flags.values()), flags)
+
+    def test_missing_signature_treated_as_untrusted(self):
+        res = self._run(public_key=self.pub, manifest_sig=None)
+        self.assertEqual(res["manifest_signature"], "missing_signature")
+
+    def test_no_key_means_signature_not_checked(self):
+        res = self._run()
+        self.assertEqual(res["manifest_signature"], "not_checked")
+
+
 if __name__ == "__main__":
     unittest.main()

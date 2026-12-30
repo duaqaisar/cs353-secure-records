@@ -7,6 +7,7 @@
     "assets_loaded": 3
   },
   "data_quality_issues": 8,
+  "manifest_signature": "not_checked",
   "evidence_verification": [
     {
       "path": "EV-01.txt",
@@ -174,7 +175,7 @@
         "reduction": 47,
         "candidates_enumerated": 512,
         "feasible_candidates": 104,
-        "runtime_ms": 0.548,
+        "runtime_ms": 0.488,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -253,7 +254,7 @@
         "reduction": 59,
         "candidates_enumerated": 512,
         "feasible_candidates": 236,
-        "runtime_ms": 1.086,
+        "runtime_ms": 1.463,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -280,7 +281,7 @@
         "reduction": 57,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.01,
+        "runtime_ms": 0.018,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
@@ -307,7 +308,7 @@
         "reduction": 57,
         "candidates_enumerated": 9,
         "feasible_candidates": null,
-        "runtime_ms": 0.009,
+        "runtime_ms": 0.01,
         "per_risk_residual": {
           "R1": 2,
           "R2": 0,
