@@ -1,3 +1,8 @@
-PLACEHOLDER EVIDENCE EV-11 (synthetic).
-Linked check: CHK-11 on asset A2, outcome pass.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-31 02:06 PKT
+Nmap scan report for 172.22.203.190
+Host is up (0.000012s latency).
+All 10000 scanned ports on 172.22.203.190 are in ignored states.
+Not shown: 10000 closed tcp ports (reset)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 0.51 seconds

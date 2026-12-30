@@ -1,3 +1,20 @@
-PLACEHOLDER EVIDENCE EV-02 (synthetic).
-Linked check: CHK-02 on asset A1, outcome pass.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+uid=1005(stf_test) gid=1008(stf_test) groups=1008(stf_test),50(staff)
+uid=1004(adm_test) gid=1007(adm_test) groups=1007(adm_test),1006(admins)
+uid=1006(stu_test) gid=1009(stu_test) groups=1009(stu_test)
+--- staff read (allowed)
+fictional record: Ayesha, BSCS, 2026
+--- student read (denied)
+cat: /srv/records/students.txt: Permission denied
+--- student write (denied)
+touch: cannot touch '/srv/records/new.txt': Permission denied
+--- admin read (allowed)
+cat: /srv/records/students.txt: Permission denied
+--- AFTER fix: admin read (allowed)
+fictional record: Ayesha, BSCS, 2026
+--- AFTER fix: admin write (should be denied: no write bit for group)
+--- student read new.txt (denied, folder closed)
+cat: /srv/records/new.txt: Permission denied
+--- after chmod 660 new.txt
+total 4
+-rw-rw---- 1 adm_test staff  0 Dec 31 01:38 new.txt
+-rw-rw---- 1 root     staff 37 Dec 31 01:36 students.txt

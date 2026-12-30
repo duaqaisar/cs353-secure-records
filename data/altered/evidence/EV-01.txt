@@ -1,3 +1,5 @@
-PLACEHOLDER EVIDENCE EV-01 (synthetic).
-Linked check: CHK-01 on asset A1, outcome pass.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+Distributor ID:	Ubuntu
+Description:	Ubuntu 24.04.4 LTS
+Release:	24.04
+Codename:	noble
+6.6.87.2-microsoft-standard-WSL2

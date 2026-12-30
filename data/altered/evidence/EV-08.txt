@@ -1,3 +1,6 @@
-PLACEHOLDER EVIDENCE EV-08 (synthetic).
-Linked check: CHK-08 on asset A2, outcome warn.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+--- PowerShell: port 8081 (allowed) TcpTestSucceeded: True (from earlier run)
+--- PowerShell: port 8080 (denied) TcpTestSucceeded: False
+--- UFW log: blocked SYNs to 8080
+2026-12-31T02:03:25.446192+05:00 Dua kernel: [UFW BLOCK] IN=eth0 OUT= MAC=00:15:5d:df:ef:cd:00:15:5d:f1:72:b3:08:00 SRC=172.22.192.1 DST=172.22.203.190 LEN=52 TOS=0x00 PREC=0x00 TTL=128 ID=61202 DF PROTO=TCP SPT=60140 DPT=8080 WINDOW=65535 RES=0x00 SYN URGP=0 
+2026-12-31T02:03:29.341170+05:00 Dua kernel: [UFW BLOCK] IN=eth0 OUT= MAC=00:15:5d:df:ef:cd:00:15:5d:f1:72:b3:08:00 SRC=172.22.192.1 DST=172.22.203.190 LEN=52 TOS=0x00 PREC=0x00 TTL=128 ID=61203 DF PROTO=TCP SPT=60140 DPT=8080 WINDOW=65535 RES=0x00 SYN URGP=0 
+2026-12-31T02:03:37.130766+05:00 Dua kernel: [UFW BLOCK] IN=eth0 OUT= MAC=00:15:5d:df:ef:cd:00:15:5d:f1:72:b3:08:00 SRC=172.22.192.1 DST=172.22.203.190 LEN=52 TOS=0x00 PREC=0x00 TTL=128 ID=61204 DF PROTO=TCP SPT=60140 DPT=8080 WINDOW=65535 RES=0x00 SYN URGP=0 

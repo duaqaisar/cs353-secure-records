@@ -1,3 +1,7 @@
-PLACEHOLDER EVIDENCE EV-03 (synthetic).
-Linked check: CHK-03 on asset A3, outcome pass.
-Replace this file with the real command output, screenshot or capture from your lab VM.
+5e694b370af935ac56bb4cd82a3fb58d5456d7f1fc1ffa1566fd31d8b7c20c1f  data/normal/events.csv
+5728c913651293ea4bec6e7285b79b86258e8f0153739764c88dbb759797e0e9  /tmp/events_changed.csv
+admin.demo|pbkdf2_sha256$310000$544667b62
+staff.demo|pbkdf2_sha256$310000$97d1d59b9
+student.ayesha|pbkdf2_sha256$310000$85c7f5dd8
+student.bilal|pbkdf2_sha256$310000$19252c190
+student.sara|pbkdf2_sha256$310000$c3f5f1d8f
