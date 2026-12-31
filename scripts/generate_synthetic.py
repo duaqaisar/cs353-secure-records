@@ -8,8 +8,11 @@ always produces the same files:
                    evidence file changed after the baseline manifest was made.
                    Expected result: three alerts and one evidence mismatch.
 
-The evidence files are PLACEHOLDER text. Replace them with your group's real
-captures, screenshots and command output before submitting.
+This script only creates data/ when it does not exist yet. It never deletes or
+overwrites existing files, because data/ can hold real lab evidence and a signed
+manifest. When it creates the evidence files they are PLACEHOLDER text: replace
+them with your group's real captures and command output, and do not regenerate
+over them.
 """
 
 from __future__ import annotations
@@ -61,7 +64,7 @@ CHECKS = [  # check_id, asset, outcome, timestamp, evidence_id
 ]
 
 RISKS = [  # risk_id, asset, finding, L, I, evidence
-    ["R1", "A2", "Port 8081 listens on all interfaces (nmap before scan)", "4", "4", "EV-06"],
+    ["R1", "A2", "Port 8000 listens on all interfaces", "4", "4", "EV-06"],
     ["R2", "A2", "SQL-like input bypasses search filter", "3", "5", "EV-09"],
     ["R3", "A2", "Unescaped HTML output (stored XSS risk)", "3", "4", "EV-10"],
     ["R4", "A1", "No defined log retention; evidence may be lost", "2", "3", "EV-12"],
@@ -391,18 +394,21 @@ def write_altered(out: Path, rng: random.Random) -> None:
         ["event_id", "label", "note"],
         [[eid, "attack", "injected attack event"] for eid in truth],
     )
-    # Tamper: EV-06 changed after the baseline was made.
-    write_evidence(
-        out / "evidence",
-        overrides={"EV-06": "PLACEHOLDER EVIDENCE EV-06 (CHANGED AFTER BASELINE).\n"},
-    )
+    # Tamper: copy the baseline evidence, then change EV-06 after the baseline manifest was made.
+    shutil.copytree(out.parent / "normal" / "evidence", out / "evidence")
+    with (out / "evidence" / "EV-06.txt").open("a", encoding="utf-8") as handle:
+        handle.write("altered for detection test\n")
     shutil.copy(ROOT / "data" / "normal" / "evidence_manifest.csv", out / "evidence_manifest.csv")
 
 
 def main() -> None:
     data = ROOT / "data"
-    if data.exists():
-        shutil.rmtree(data)
+    if data.exists() and any(data.iterdir()):
+        sys.exit(
+            "data/ already exists. This script refuses to overwrite it, because it may hold "
+            "real lab evidence and a signed manifest. To regenerate the synthetic data from "
+            "scratch, move or delete data/ yourself, then run this script again."
+        )
     write_normal(data / "normal", random.Random(SEED))
     write_altered(data / "altered", random.Random(SEED))
     print("wrote", data / "normal", "and", data / "altered")
