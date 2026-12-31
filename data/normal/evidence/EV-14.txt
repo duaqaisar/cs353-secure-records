@@ -1,0 +1,19 @@
+Lab 07 own capture on loopback. Machine: Fedora 45, own laptop. Thu Dec 31 10:31:07 AM UTC 2026
+--- ICMP (lab07.pcap)
+1	127.0.0.1	127.0.0.1	Echo (ping) request  id=0x2fca, seq=1/256, ttl=64
+2	127.0.0.1	127.0.0.1	Echo (ping) reply    id=0x2fca, seq=1/256, ttl=64 (request in 1)
+3	127.0.0.1	127.0.0.1	Echo (ping) request  id=0x2fca, seq=2/512, ttl=64
+4	127.0.0.1	127.0.0.1	Echo (ping) reply    id=0x2fca, seq=2/512, ttl=64 (request in 3)
+5	127.0.0.1	127.0.0.1	Echo (ping) request  id=0x2fca, seq=3/768, ttl=64
+6	127.0.0.1	127.0.0.1	Echo (ping) reply    id=0x2fca, seq=3/768, ttl=64 (request in 5)
+--- DNS (lab07.pcap)
+20	127.0.0.1	127.0.0.53	13753	53	Standard query 0xe8e4 HTTPS raw.githubusercontent.com
+21	127.0.0.1	127.0.0.53	62020	53	Standard query 0x866d A raw.githubusercontent.com
+22	127.0.0.53	127.0.0.1	53	13753	Standard query response 0xe8e4 HTTPS raw.githubusercontent.com SOA dns1.p01.nsone.net
+23	127.0.0.53	127.0.0.1	53	62020	Standard query response 0x866d A raw.githubusercontent.com A 185.199.109.133 A 185.199.108.133 A 185.199.110.133 A 185.199.111.133
+24	127.0.0.1	127.0.0.53	40723	53	Standard query 0xfd80 HTTPS waa-pa.clients6.google.com OPT
+25	127.0.0.53	127.0.0.1	53	40723	Standard query response 0xfd80 HTTPS waa-pa.clients6.google.com SOA ns1.google.com OPT
+--- HTTP (lab07.pcap)
+10	127.0.0.1	127.0.0.1	57208	8081	GET / HTTP/1.1 
+14	127.0.0.1	127.0.0.1	8081	57208	HTTP/1.0 200 OK  (text/html)
+Note: the DNS rows above are background lookups by other programs on this laptop. The getent test did not use port 53.
