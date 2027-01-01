@@ -226,14 +226,15 @@ Only C02 and C03 are measured. The benefit values for the other controls are sti
   stores them, so the gap came from the test sequence. The final export includes them.
 - **Scripted-input artefact.** A scripted login run recorded one success for `student.ayesha`. The
   password check itself behaved correctly with manual input. The scripted method was not used again.
-- **Admin list.** The operating-system account `adm_test` can write to `/srv/records/`, but the engine's
-  admin list does not include it. A real deployment would need the two lists reconciled.
+- **Admin accounts.** `adm_test` is an operating-system account created in Lab 02 to test file permissions (see `EV-02`). It is not a portal account. The engine's protected-file rule approves only the portal admins `alice.admin` and `carol.admin`, so a write by `adm_test` raises an alert. This is intended for the lab. A real deployment would have to align the OS and portal account lists.
 - **Timing.** Passwords are checked in constant time, but the login path can reveal whether a username
   exists through timing. This is acceptable for a lab and should be noted in the threat model.
 - **Portal network.** The portal is a terminal application with no network listener. The firewall labs
   test the group's own service on the VM instead.
 - **Optimiser scale.** The optimiser is exact only for the model in the brief. If the number of controls
   grows beyond about 20, switch to branch-and-bound.
+
+- **Portal export signature.** `out/portal/` is produced from a local portal run and is not covered by the signed evidence manifest, so its `manifest_signature` is `not_checked`. Only `data/*/evidence_manifest.csv` is signed.
 
 ## Ethics and safety
 
